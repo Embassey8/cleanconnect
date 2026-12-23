@@ -65,7 +65,7 @@ function Header({ info, path }: { info: ShellInfo; path: string }) {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 flex-col gap-1">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-muted">
-          <Link href="/admin/overview" className="tap py-1 font-semibold text-primary">Dashboard</Link>
+          <Link href="/admin/overview" className="inline-flex min-h-11 items-center font-semibold text-primary">Dashboard</Link>
           {!isOverview && <><span aria-hidden="true">›</span><span>{cur.title}</span></>}
         </nav>
         <h1 className="text-[28px] font-extrabold">{cur.title}</h1>

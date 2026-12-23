@@ -170,7 +170,7 @@ export async function FinanceSection({ month }: { month: string }) {
             );
           })}
         </div>
-        <div className="-mt-2.5 grid grid-cols-6 gap-4 text-center text-xs text-muted">{months.map((m) => <Link key={m.key} href={`/admin/income?month=${m.key}`} aria-current={m.key === month ? "date" : undefined} className={`tap flex items-center justify-center rounded-lg hover:bg-bg ${m.key === month ? "font-bold text-ink" : ""}`}>{m.label}</Link>)}</div>
+        <div className="-mt-2.5 grid grid-cols-6 gap-4 text-center text-xs text-muted">{months.map((m) => <Link key={m.key} href={`/admin/income?month=${m.key}`} aria-current={m.key === month ? "date" : undefined} className={`flex min-h-11 items-center justify-center rounded-lg hover:bg-bg ${m.key === month ? "font-bold text-ink" : ""}`}>{m.label}</Link>)}</div>
       </section>
       <section aria-labelledby="calc-h" className={`${card} flex-[2_1_320px]`}>
         <h2 id="calc-h" className={h2}>Profit calculation · {long.split(" ")[0]}</h2>
@@ -188,7 +188,7 @@ export async function FinanceSection({ month }: { month: string }) {
           {row("Marketing, payments & ops", `−${money(other)}`, "text-danger")}
           {total("Net profit", money(cur.calc.profit), "text-primary")}
         </dl>
-        <Link href="/admin/income" className="tap py-1.5 text-sm font-semibold text-primary">Add income or expenses →</Link>
+        <Link href="/admin/income" className="flex min-h-11 items-center text-sm font-semibold text-primary">Add income or expenses →</Link>
       </section>
     </div>
   );
@@ -288,7 +288,21 @@ export async function ApprovalsSection({ type = "all", limit, basePath }: { type
         {basePath !== "/admin/overview" && <div role="tablist" aria-label="Provider type" className="chip-row">{tab("all", "All")}{tab("business", "Shops (CAC)")}{tab("individual", "Individuals (NIN/BVN)")}</div>}
       </div>
       {error && <p role="alert" className="text-sm text-danger">Could not load: {error.message}</p>}
-      {rows.length === 0 ? <p className="rounded-xl bg-bg p-5 text-sm text-muted">{every.length === 0 ? "No providers are waiting for approval." : "Nobody in this group is waiting."}</p> : (
+      {basePath === "/admin/overview" && rows.length > 0 ? (
+        <ul className="flex flex-col">
+          {rows.map((p) => {
+            const vs = (p.verifications ?? []) as { status: string }[]; const ok = vs.filter((v) => v.status === "verified").length;
+            return (
+              <li key={p.id} className="border-b border-bg-admin last:border-0">
+                <Link href="/admin/approvals" className="flex min-h-14 items-center justify-between gap-3 py-2 hover:text-primary">
+                  <span className="min-w-0"><span className="block truncate font-bold">{p.display_name}</span><span className="block truncate text-[13px] text-text-2">{p.type === "business" ? "Shop" : "Individual"} · <span className="capitalize">{p.service === "cleaning" ? "House cleaning" : p.service}</span> · {timeAgo(p.created_at)}</span></span>
+                  <span className="flex shrink-0 items-center gap-2 text-xs font-bold"><span className={`rounded-full px-2.5 py-1 ${ok === vs.length && vs.length > 0 ? "bg-primary-tint text-primary" : "bg-warning-bg text-warning"}`}>{ok}/{vs.length} verified</span><span aria-hidden="true" className="text-primary">Review →</span></span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : rows.length === 0 ? <p className="rounded-xl bg-bg p-5 text-sm text-muted">{every.length === 0 ? "No providers are waiting for approval." : "Nobody in this group is waiting."}</p> : (
         <ul className="stagger grid gap-4 xl:grid-cols-2">
           {rows.map((p) => {
             const vs = (p.verifications ?? []) as { kind: string; status: string; provider_ref: string | null; document_path: string | null; registered_name: string | null }[];
@@ -428,7 +442,7 @@ export async function LocationsSection() {
       <div className="flex flex-wrap gap-6">
         <div role="img" aria-label="Map placeholder" className="flex min-h-[260px] flex-[1_1_360px] items-center justify-center rounded-xl border border-dashed border-[#a9b7b2] bg-[#e8eeeb] text-sm text-muted">Live map coming with location data</div>
         <div className="min-w-0 flex-[1_1_360px] overflow-x-auto">
-          <table className="w-full min-w-[360px] border-collapse text-sm">
+          <table className="w-full min-w-0 border-collapse text-sm">
             <thead><tr className="text-left text-[13px] text-muted"><th className="border-b border-border p-2 font-semibold">Area</th><th className="border-b border-border p-2 font-semibold">Providers</th><th className="border-b border-border p-2 font-semibold">Share</th></tr></thead>
             <tbody>
               {rows.length === 0 && <tr><td colSpan={3} className="p-3 text-muted">No approved providers yet.</td></tr>}
@@ -456,7 +470,7 @@ export async function JobsSection({ limit = 3 }: { limit?: number }) {
   const { data } = await supabase.from("job_applications").select("id, kind, business_name, position, stage, created_at, users(name)").order("created_at", { ascending: false }).limit(limit);
   return (
     <section id="jobs" aria-labelledby="jobs-h" className={`${card} flex-[1_1_380px]`}>
-      <div className="flex items-center justify-between gap-2.5"><h2 id="jobs-h" className={h2}>Job applications review</h2><Link href="/admin/applications" className="tap text-sm font-semibold text-primary">Open →</Link></div>
+      <div className="flex items-center justify-between gap-2.5"><h2 id="jobs-h" className={h2}>Job applications review</h2><Link href="/admin/applications" className="flex min-h-11 items-center text-sm font-semibold text-primary">Open →</Link></div>
       {(data ?? []).length === 0 ? <p className="text-sm text-muted">No applications yet.</p> : (
         <ul className="flex flex-col">
           {(data ?? []).map((a) => (
@@ -523,7 +537,21 @@ export async function SupportSection({ limit }: { limit?: number }) {
         <span className="text-[13px] text-muted">{data?.length ?? 0} open</span>
       </div>
       {rows.length === 0 ? <p className="text-sm text-muted">No open tickets.</p> : (
-        <div className="overflow-x-auto">
+        <>
+        <ul className="flex flex-col md:hidden">
+          {rows.map((t) => {
+            const by = one(t.creator) as { name: string; role: string } | null; const asg = one(t.assignee) as { name: string } | null;
+            return (
+              <li key={t.id} className="border-b border-bg-admin last:border-0">
+                <Link href={`/admin/support/${t.id}`} className="flex min-h-14 flex-col justify-center gap-1 py-2.5">
+                  <span className="flex items-start justify-between gap-2"><span className="font-bold">{t.subject}</span><span className={`${chip} shrink-0 capitalize ${PRIO[t.priority]}`}>{t.priority}</span></span>
+                  <span className="text-[13px] text-text-2">{ROLE_LABEL[by?.role ?? ""] ?? "User"}{by?.name ? ` · ${by.name}` : ""} · {asg?.name ?? "Unassigned"}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[520px] border-collapse text-sm">
             <thead><tr className="text-left text-[13px] text-muted">{["Ticket", "From", "Priority", "Assignee"].map((h) => <th key={h} className="border-b border-border p-2 font-semibold">{h}</th>)}</tr></thead>
             <tbody>
@@ -542,6 +570,7 @@ export async function SupportSection({ limit }: { limit?: number }) {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </section>
   );
@@ -558,7 +587,7 @@ export async function ChatPanel() {
     <section id="chat" aria-labelledby="chat-h" className="flex min-w-0 flex-[2_1_340px] flex-col overflow-hidden rounded-2xl border border-border bg-surface">
       <div className="flex items-center justify-between gap-2.5 border-b border-border px-[18px] py-4">
         <h2 id="chat-h" className="text-base font-bold">Chat · {t ? (one(t.creator) as { name: string } | null)?.name || "User" : "No open conversations"}</h2>
-        {t && <Link href={`/admin/support/${t.id}`} className="text-xs font-semibold text-primary">Open ticket →</Link>}
+        {t && <Link href={`/admin/support/${t.id}`} className="flex min-h-11 items-center text-xs font-semibold text-primary">Open ticket →</Link>}
       </div>
       <div className="flex min-h-[180px] flex-1 flex-col gap-2.5 bg-[#fafbfa] p-4">
         {!t ? <p className="m-auto text-sm text-muted">Support conversations appear here as tickets come in.</p> : (msgs ?? []).map((m) => {
