@@ -13,6 +13,14 @@ import { PriceApproval } from "./PriceApproval";
 import { OrderMedia } from "@/components/media/OrderMedia";
 import { OrderReview } from "@/components/reviews/OrderReview";
 
+/** Short step names that fit under the progress dots. */
+const SHORT: Partial<Record<OrderStatus, string>> = {
+  requested: "Placed", accepted: "Accepted", pickup_scheduled: "Pickup", received: "Received", cleaning: "Cleaning", ironing: "Ironing",
+  ready: "Ready", out_for_delivery: "On the way", delivered: "Delivered", completed: "Done", in_progress: "In progress",
+  awaiting_confirmation: "Confirm", assigning: "Matching", assigned: "Assigned", en_route: "En route", arrived: "Arrived",
+  condition_checked: "Checked", washing: "Washing", awaiting_signoff: "Sign-off",
+};
+
 export async function OrderView({ id, viewer }: { id: string; viewer: "customer" | "provider" }) {
   const supabase = await createClient();
   const { data: o } = await supabase
@@ -30,6 +38,8 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
   const service = o.service as OrderService;
   const status = o.status as OrderStatus;
   const steps = PROGRESS[service];
+  // "Awaiting price approval" sits between received and cleaning on the laundry path.
+  const pos: OrderStatus = status === "awaiting_price_approval" ? "received" : status;
   const provider = (Array.isArray(o.providers) ? o.providers[0] : o.providers) as { display_name: string; slug: string } | null;
   const escrow = o.escrow_status as EscrowStatus;
   const unpaid = escrow === "unpaid";
@@ -54,23 +64,23 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
         <h1 className="text-2xl font-extrabold md:text-[28px]">{STATUS_LABEL[status]}</h1>
       </div>
 
-      {steps.includes(status) && (
+      {steps.includes(pos) && (
         <div aria-label={`Progress: ${STATUS_LABEL[status]}`}>
           <div className="h-2 overflow-hidden rounded-full bg-bg-admin">
-            <div className="bar-fill h-full bg-primary" style={{ width: `${Math.round(progressFraction(service, status) * 100)}%` }} />
+            <div className="bar-fill h-full bg-primary" style={{ width: `${Math.round(progressFraction(service, pos) * 100)}%` }} />
           </div>
-          <ol className="mt-2.5 flex justify-between text-[11px] text-muted">
+          <ol className="mt-2.5 grid auto-cols-fr grid-flow-col text-center text-[11px] leading-tight text-muted">
             {steps.map((s, i) => {
-              const at = steps.indexOf(status);
+              const at = steps.indexOf(pos);
               return (
-                <li key={s} aria-current={s === status ? "step" : undefined} className={`flex flex-col items-center gap-1 ${s === status ? "font-bold text-primary" : i < at ? "font-semibold text-text-2" : ""}`}>
-                  <span className={`size-2.5 rounded-full ${i < at ? "bg-primary" : s === status ? "bg-primary ring-4 ring-primary/20" : "bg-border"}`} />
-                  <span className="max-md:hidden">{STATUS_LABEL[s].split(" ")[0]}</span>
+                <li key={s} aria-current={s === pos ? "step" : undefined} className={`flex min-w-0 flex-col items-center gap-1.5 px-0.5 ${s === pos ? "font-bold text-primary" : i < at ? "font-semibold text-text-2" : ""}`}>
+                  <span className={`size-2.5 rounded-full ${i < at ? "bg-primary" : s === pos ? "bg-primary ring-4 ring-primary/20" : "bg-border"}`} />
+                  <span className="break-words max-md:hidden">{SHORT[s] ?? STATUS_LABEL[s]}</span>
                 </li>
               );
             })}
           </ol>
-          <p className="mt-2 text-xs font-semibold text-text-2 md:hidden">Step {steps.indexOf(status) + 1} of {steps.length} · {STATUS_LABEL[status]}</p>
+          <p className="mt-2 text-xs font-semibold text-text-2 md:hidden">Step {steps.indexOf(pos) + 1} of {steps.length} · {STATUS_LABEL[status]}</p>
         </div>
       )}
 

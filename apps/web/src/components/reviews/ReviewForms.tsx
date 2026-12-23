@@ -12,7 +12,7 @@ function Stars({ name, label, defaultValue = 5 }: { name: string; label: string;
   return (
     <label className="flex items-center justify-between gap-3 text-sm font-semibold">
       <span>{label}</span>
-      <select name={name} defaultValue={defaultValue} className="min-h-11 rounded-input border border-border bg-surface px-3">
+      <select name={name} defaultValue={defaultValue} className="min-h-11 w-[10rem] rounded-input border border-border bg-surface px-3">
         {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)} ({n})</option>)}
       </select>
     </label>
@@ -33,8 +33,10 @@ export function ReviewForm({ orderId }: { orderId: string }) {
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="orderId" value={orderId} />
-      <Stars name="rating" label="Overall" />
-      {(["quality", "punctuality", "communication", "value"] as const).map((k) => <Stars key={k} name={k} label={CATEGORY_LABEL[k]} />)}
+      <div className="rounded-input bg-primary-tint px-3 py-1.5"><Stars name="rating" label="Overall" /></div>
+      <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+        {(["quality", "punctuality", "communication", "value"] as const).map((k) => <Stars key={k} name={k} label={CATEGORY_LABEL[k]} />)}
+      </div>
       <label className="block text-sm font-semibold" htmlFor="rv-body">Tell others about it (optional)</label>
       <textarea id="rv-body" name="body" rows={3} maxLength={2000} className={`${input} py-2`} />
       {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
