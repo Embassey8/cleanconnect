@@ -9,7 +9,7 @@ import { NavIcon, TabBar, TabBarSpacer, type TAB_ICONS } from "@/components/shel
 
 const NAV_ICON: Record<string, keyof typeof TAB_ICONS> = {
   "/admin/overview": "chart", "/admin/approvals": "check", "/admin/registrations": "user", "/admin/applications": "list", "/admin/staff": "pin",
-  "/admin/requests": "car", "/admin/vip": "crown", "/admin/income": "wallet", "/admin/payouts": "tag", "/admin/support": "help", "/admin/chat": "chat",
+  "/admin/orders": "list", "/admin/requests": "car", "/admin/vip": "crown", "/admin/income": "wallet", "/admin/payouts": "tag", "/admin/support": "help", "/admin/chat": "chat",
 };
 
 export interface ShellInfo {
@@ -119,7 +119,7 @@ export function AdminShell({ info, children }: { info: ShellInfo; children: Reac
       <TabBar label="Admin tabs" tabs={[
         { href: "/admin/overview", label: "Overview", icon: "chart", also: ["/admin/income", "/admin/staff", "/admin/registrations"] },
         { href: "/admin/approvals", label: "Approvals", icon: "check", badge: info.badges.approvals, also: ["/admin/applications"] },
-        { href: "/admin/requests", label: "Requests", icon: "car", badge: info.badges.requests, also: ["/admin/vip", "/admin/payouts"] },
+        { href: "/admin/requests", label: "Requests", icon: "car", badge: info.badges.requests, also: ["/admin/orders", "/admin/vip", "/admin/payouts"] },
         { href: "/admin/chat", label: "Chat", icon: "chat" },
         { href: "/admin/support", label: "Support", icon: "help", badge: info.badges.tickets },
       ]} />

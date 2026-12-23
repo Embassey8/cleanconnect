@@ -64,7 +64,7 @@ async function Disputes() {
                 <p className="text-sm text-text-2">{c?.name || "Customer"} vs {p?.display_name ?? "Car wash partner"} · reported {formatWhen(o.created_at)}</p>
               </div>
               <span className="flex items-center gap-3 text-sm font-semibold">
-                <Link href={`/account/orders/${o.id}`} className="tap text-primary">View order</Link>
+                <Link href={`/admin/orders/${o.id}`} className="tap text-primary">View order</Link>
                 {t && <Link href={`/admin/support/${t.id}`} className="tap text-primary">Open ticket</Link>}
               </span>
             </div>
