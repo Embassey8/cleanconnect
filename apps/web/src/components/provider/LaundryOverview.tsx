@@ -68,7 +68,7 @@ function Card({ o, due, intakeHref }: { o: Row; due?: Date; intakeHref?: string 
       {o.status === "out_for_delivery" && <span className="text-xs font-semibold text-carwash">Out for delivery</span>}
       {o.status === "delivered" && <span className="text-xs font-semibold text-primary">Delivered, waiting for the customer to confirm</span>}
       {o.status === "ready" && <span className="text-xs text-muted">Ready, customer notified</span>}
-      <div className="flex flex-wrap gap-1.5 pt-1">
+      <div className="chip-row pt-1">
         {waitingPay ? <span className="text-xs font-bold text-warning">Waiting for the customer to pay</span>
           : o.status === "received" && intakeHref ? <Link href={intakeHref} className="flex min-h-11 items-center rounded-input bg-primary px-3.5 text-sm font-bold text-white">Count items</Link>
           : <ActionButtons orderId={o.id} actions={acts} />}
@@ -131,7 +131,7 @@ export async function LaundryOverview({ p, searchParams }: { p: OwnProvider; sea
   const prices: LaundryPriceList = {};
   for (const r of priceRows ?? []) (prices[r.item_id] ??= {})[r.service as LaundryService] = r.price;
   const svcChip = (id: string | undefined, label: string) => (
-    <Link key={label} href={id ? `/provider?svc=${id}` : "/provider"} className={`flex min-h-10 items-center rounded-lg px-3.5 text-[13px] ${svc === id ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`}>{label}</Link>
+    <Link key={label} href={id ? `/provider?svc=${id}` : "/provider"} className={`flex min-h-11 items-center rounded-lg px-3.5 text-[13px] ${svc === id ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`}>{label}</Link>
   );
 
   return (

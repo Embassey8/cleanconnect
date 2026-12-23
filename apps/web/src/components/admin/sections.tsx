@@ -118,7 +118,7 @@ export async function FinanceSection({ month }: { month: string }) {
           {row("Marketing, payments & ops", `−${money(other)}`, "text-danger")}
           {total("Net profit", money(cur.calc.profit), "text-primary")}
         </dl>
-        <Link href="/admin/income" className="py-1.5 text-sm font-semibold text-primary">Add income or expenses →</Link>
+        <Link href="/admin/income" className="tap py-1.5 text-sm font-semibold text-primary">Add income or expenses →</Link>
       </section>
     </div>
   );
@@ -204,7 +204,7 @@ export async function ApprovalsSection({ type = "all", limit, basePath }: { type
     .map(async (v) => { docs.set(p.id, await signedDocumentUrl(v.document_path!)); })));
   const tab = (t: string, label: string) => (
     <Link key={t} href={`${basePath ?? "/admin/approvals"}${t === "all" ? "" : `?type=${t}`}`}
-      className={`flex min-h-[38px] items-center rounded-lg border px-3 text-[13px] ${type === t ? "border-primary bg-primary-tint font-semibold text-primary" : "border-border bg-surface"}`}>{label}</Link>
+      className={`flex min-h-11 items-center rounded-lg border px-3 text-[13px] ${type === t ? "border-primary bg-primary-tint font-semibold text-primary" : "border-border bg-surface"}`}>{label}</Link>
   );
   return (
     <section id="approvals" aria-labelledby="appr-h" className={`${card} gap-3.5`}>
@@ -376,7 +376,7 @@ export async function JobsSection({ limit = 3 }: { limit?: number }) {
   const { data } = await supabase.from("job_applications").select("id, kind, business_name, position, stage, created_at, users(name)").order("created_at", { ascending: false }).limit(limit);
   return (
     <section id="jobs" aria-labelledby="jobs-h" className={`${card} flex-[1_1_380px]`}>
-      <div className="flex items-center justify-between gap-2.5"><h2 id="jobs-h" className={h2}>Job applications review</h2><Link href="/admin/applications" className="text-sm font-semibold text-primary">Open →</Link></div>
+      <div className="flex items-center justify-between gap-2.5"><h2 id="jobs-h" className={h2}>Job applications review</h2><Link href="/admin/applications" className="tap text-sm font-semibold text-primary">Open →</Link></div>
       {(data ?? []).length === 0 ? <p className="text-sm text-muted">No applications yet.</p> : (
         <ul className="flex flex-col">
           {(data ?? []).map((a) => (

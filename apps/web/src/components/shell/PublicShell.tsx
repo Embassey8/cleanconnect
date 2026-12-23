@@ -4,6 +4,7 @@ import { HeaderActions } from "./HeaderActions";
 import { NavLinks } from "./NavLinks";
 import { MobileMenu } from "./MobileMenu";
 import { BottomTabs } from "./BottomTabs";
+import { TabBarSpacer } from "./TabBar";
 
 export function Logo() {
   return (
@@ -62,7 +63,7 @@ export function PublicShell({ children, bare = false }: { children: React.ReactN
         </div>
         <div className="border-t border-border"><div className="mx-auto max-w-[1240px] px-6 py-4 text-xs text-muted">© CleanConnect</div></div>
       </footer>
-      <div className="h-[calc(64px+env(safe-area-inset-bottom))] md:hidden" aria-hidden="true" />
+      <TabBarSpacer />
       <BottomTabs />
     </>
   );

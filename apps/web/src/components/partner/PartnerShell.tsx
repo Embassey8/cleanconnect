@@ -4,6 +4,15 @@ import { Suspense, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/login/actions";
+import { TabBar, TabBarSpacer, type Tab } from "@/components/shell/TabBar";
+
+const PARTNER_TABS: Tab[] = [
+  { href: "/partner", label: "Jobs", icon: "list", also: ["/partner/orders"] },
+  { href: "/partner/schedule", label: "Schedule", icon: "calendar" },
+  { href: "/partner/score", label: "Score", icon: "star", also: ["/partner/rates"] },
+  { href: "/partner/wallet", label: "Payouts", icon: "wallet" },
+  { href: "/support", label: "Ops desk", icon: "help" },
+];
 
 const NAV = [
   { href: "/partner", label: "Assigned jobs", match: (p: string) => p === "/partner" || p.startsWith("/partner/orders") },
@@ -58,7 +67,8 @@ function Shell({ children }: { children: React.ReactNode }) {
       <aside aria-label="Partner navigation" className="hidden w-[250px] shrink-0 flex-col gap-[18px] overflow-y-auto border-r border-border bg-surface px-3 py-5 md:sticky md:top-0 md:flex md:h-screen">
         <Nav path={path} />
       </aside>
-      <main className="flex min-w-0 flex-1 flex-col gap-[22px] p-4 md:p-7">{children}</main>
+      <main className="flex min-w-0 flex-1 flex-col gap-[22px] p-4 md:p-7">{children}<TabBarSpacer /></main>
+      <TabBar tabs={PARTNER_TABS} label="Partner tabs" accent="carwash" />
     </div>
   );
 }

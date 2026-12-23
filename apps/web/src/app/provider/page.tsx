@@ -63,7 +63,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/provider">
 
   const tabLink = (id: string, label: string, n: number | null) => (
     <Link key={id} role="tab" aria-selected={tabId === id} href={id === tabs[0].id ? "/provider" : `/provider?tab=${id}`}
-      className={`flex min-h-10 items-center rounded-full px-3.5 text-[13px] ${tabId === id ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`}>{label}{n !== null && n > 0 ? ` · ${n}` : ""}</Link>
+      className={`flex min-h-11 items-center rounded-full px-3.5 text-[13px] ${tabId === id ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`}>{label}{n !== null && n > 0 ? ` · ${n}` : ""}</Link>
   );
 
   return (
@@ -90,12 +90,12 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/provider">
       <div className="flex flex-wrap items-start gap-5">
         <section aria-labelledby="orders-h" className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
           <h2 id="orders-h" className="text-xl font-extrabold">Orders</h2>
-          <div role="tablist" aria-label="Order status" className="flex flex-wrap gap-1.5">
+          <div role="tablist" aria-label="Order status" className="chip-row">
             {tabs.map((t, i) => (
               <span key={t.id} className="contents">
                 {tabLink(t.id, t.label, count(t.statuses))}
                 {i === 0 && service === "cleaning" && (
-                  <Link role="tab" aria-selected={tabId === "quotes"} href="/provider?tab=quotes" className={`flex min-h-10 items-center rounded-full px-3.5 text-[13px] ${tabId === "quotes" ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`}>
+                  <Link role="tab" aria-selected={tabId === "quotes"} href="/provider?tab=quotes" className={`flex min-h-11 items-center rounded-full px-3.5 text-[13px] ${tabId === "quotes" ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`}>
                     Quote requests{quoteThreads.length > 0 ? ` · ${quoteThreads.length}` : ""}</Link>
                 )}
               </span>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ADMIN_NAV, navFor } from "./nav";
 import { signOut } from "@/app/login/actions";
+import { TabBar, TabBarSpacer } from "@/components/shell/TabBar";
 
 export interface ShellInfo {
   name: string;
@@ -59,16 +60,16 @@ function Header({ info, path }: { info: ShellInfo; path: string }) {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 flex-col gap-1">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-muted">
-          <Link href="/admin/overview" className="py-1 font-semibold text-primary">Dashboard</Link>
+          <Link href="/admin/overview" className="tap py-1 font-semibold text-primary">Dashboard</Link>
           {!isOverview && <><span aria-hidden="true">›</span><span>{cur.title}</span></>}
         </nav>
         <h1 className="text-[28px] font-extrabold">{cur.title}</h1>
         <p className="text-sm text-muted">{cur.sub}</p>
       </div>
-      <div className="flex flex-wrap gap-2.5">
-        <form action="/admin/search" method="get" role="search" className="flex min-h-11 items-center gap-2 rounded-input border border-border bg-surface px-3">
+      <div className="flex w-full flex-wrap gap-2.5 md:w-auto">
+        <form action="/admin/search" method="get" role="search" className="flex min-h-11 w-full items-center gap-2 rounded-input border border-border bg-surface px-3 md:w-auto">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4F5E58" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-          <input type="search" name="q" aria-label="Search users, providers, orders" placeholder="Search users, providers, orders" className="w-56 border-0 bg-transparent text-sm outline-none" />
+          <input type="search" name="q" aria-label="Search users, providers, orders" placeholder="Search users, providers, orders" className="w-full min-w-0 border-0 bg-transparent text-sm outline-none md:w-56" />
         </form>
         {cur.period && (
           <select aria-label="Period" value={sp.get("month") ?? info.months[0].key}
@@ -108,7 +109,15 @@ export function AdminShell({ info, children }: { info: ShellInfo; children: Reac
       <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-7">
         <Suspense fallback={<div className="h-20" />}><Header info={info} path={path} /></Suspense>
         {children}
+        <TabBarSpacer />
       </main>
+      <TabBar label="Admin tabs" tabs={[
+        { href: "/admin/overview", label: "Overview", icon: "chart", also: ["/admin/income", "/admin/staff", "/admin/registrations"] },
+        { href: "/admin/approvals", label: "Approvals", icon: "check", badge: info.badges.approvals, also: ["/admin/applications"] },
+        { href: "/admin/requests", label: "Requests", icon: "car", badge: info.badges.requests, also: ["/admin/vip", "/admin/payouts"] },
+        { href: "/admin/chat", label: "Chat", icon: "chat" },
+        { href: "/admin/support", label: "Support", icon: "help", badge: info.badges.tickets },
+      ]} />
     </div>
   );
 }

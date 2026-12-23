@@ -56,7 +56,7 @@ export function InlinePrices({ data, commissionPct }: { data: CleaningData; comm
       <div role="tablist" aria-label="Property type" className="grid grid-cols-4 gap-[3px] rounded-[10px] bg-bg p-[3px]">
         {PROPERTY_TYPES.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={pt === t.id} onClick={() => setPt(t.id)}
-            className={`min-h-[38px] rounded-lg text-xs ${pt === t.id ? "bg-primary font-bold text-white" : "font-semibold text-text-2"}`}>{t.label}</button>
+            className={`min-h-11 rounded-lg text-xs ${pt === t.id ? "bg-primary font-bold text-white" : "font-semibold text-text-2"}`}>{t.label}</button>
         ))}
       </div>
       {PROPERTY_TYPES.map((t) => (
@@ -74,7 +74,7 @@ export function InlinePrices({ data, commissionPct }: { data: CleaningData; comm
                   <input type="checkbox" name={`offered:${k}`} aria-label={`Offer ${a.name}`} checked={!!offered[k]} onChange={(e) => setOffered((s) => ({ ...s, [k]: e.target.checked }))} className="size-[18px] accent-primary" />
                   <span className="flex min-w-0 flex-1 flex-col gap-px"><span className="text-[13px] font-semibold">{a.name}</span><span className="text-[11px] text-muted">{a.unit} · nearby {compactNaira(near.low)}–{compactNaira(near.high)}</span></span>
                   <label className={box}><span className="text-[13px] text-muted">₦</span><span className="sr-only">Price for {a.name}</span>
-                    <input name={`price:${k}`} inputMode="numeric" value={price[k] ?? ""} onChange={(e) => setPrice((s) => ({ ...s, [k]: e.target.value }))} className="w-[70px] border-0 bg-transparent py-2 text-sm font-bold outline-none" /></label>
+                    <input name={`price:${k}`} inputMode="numeric" value={price[k] ?? ""} onChange={(e) => setPrice((s) => ({ ...s, [k]: e.target.value }))} className="w-[70px] border-0 bg-transparent py-3 text-sm font-bold outline-none" /></label>
                 </div>
               );
             })}

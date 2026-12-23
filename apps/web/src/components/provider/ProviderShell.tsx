@@ -4,6 +4,15 @@ import { Suspense, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/login/actions";
+import { TabBar, TabBarSpacer, type Tab } from "@/components/shell/TabBar";
+
+const PROVIDER_TABS_BAR = (service: "cleaning" | "laundry"): Tab[] => [
+  { href: "/provider", label: "Orders", icon: "list", also: ["/provider/orders"] },
+  service === "laundry" ? { href: "/provider/delivery", label: "Pickups", icon: "truck", also: ["/provider/hours"] } : { href: "/provider/areas", label: "Schedule", icon: "calendar" },
+  { href: "/provider/wallet", label: "Earnings", icon: "wallet" },
+  { href: "/messages", label: "Chats", icon: "chat" },
+  { href: "/provider/profile", label: "Account", icon: "user", also: ["/provider/prices", "/provider/team", "/provider/reviews", "/provider/vip"] },
+];
 
 const CLEANING_NAV = [
   { href: "/provider", label: "Overview & orders", match: (p: string) => p === "/provider" || p.startsWith("/provider/orders") },
@@ -73,7 +82,8 @@ function Shell({ subtitle, service, children }: { subtitle: string; service: "cl
       <aside aria-label="Provider navigation" className="hidden w-[250px] shrink-0 flex-col gap-[18px] overflow-y-auto border-r border-border bg-surface px-3 py-5 md:sticky md:top-0 md:flex md:h-screen">
         <Nav path={path} subtitle={subtitle} service={service} />
       </aside>
-      <main className="flex min-w-0 flex-1 flex-col gap-[22px] p-4 md:p-7">{children}</main>
+      <main className="flex min-w-0 flex-1 flex-col gap-[22px] p-4 md:p-7">{children}<TabBarSpacer /></main>
+      <TabBar tabs={PROVIDER_TABS_BAR(service)} label="Provider tabs" />
     </div>
   );
 }

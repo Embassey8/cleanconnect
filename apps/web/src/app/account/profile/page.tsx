@@ -16,7 +16,7 @@ export default function EditProfile() {
   return (
     <PublicShell>
       <div className="mx-auto max-w-md">
-        <Link href="/account" className="text-sm font-semibold text-primary">← My account</Link>
+        <Link href="/account" className="tap text-sm font-semibold text-primary">← My account</Link>
         <h1 className="mb-6 mt-2 text-2xl font-extrabold">Edit profile</h1>
         <Suspense fallback={<p className="text-muted">Loading…</p>}><Loader /></Suspense>
       </div>

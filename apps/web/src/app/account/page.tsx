@@ -77,7 +77,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
 
   const tabLink = (t: OrderTab, label: string, n: number | null) => (
     <Link key={t} role="tab" aria-selected={tab === t} href={t === "ongoing" ? "/account" : `/account?tab=${t}`}
-      className={`flex min-h-10 items-center whitespace-nowrap rounded-lg px-4 text-sm ${tab === t ? "bg-primary font-semibold text-white" : "font-medium text-text-2"}`}>
+      className={`flex min-h-11 items-center whitespace-nowrap rounded-lg px-4 text-sm ${tab === t ? "bg-primary font-semibold text-white" : "font-medium text-text-2"}`}>
       {label}{n !== null ? ` (${n})` : ""}
     </Link>
   );
@@ -131,7 +131,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
               ))}
             </ul>
           )}
-          <Link href="/account/wallet" className="py-2 text-sm font-semibold text-primary">See all transactions →</Link>
+          <Link href="/account/wallet" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">See all transactions →</Link>
         </section>
       </aside>
 
@@ -144,7 +144,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         </div>
 
         {tab === "completed" ? null : shown.length === 0 && (
-          <p className="rounded-card bg-surface p-6 text-muted">{tab === "ongoing" ? <>No ongoing orders. <Link href="/marketplace" className="font-semibold text-primary">Find a provider</Link> to get started.</> : "Nothing here."}</p>
+          <p className="rounded-card bg-surface p-6 text-muted">{tab === "ongoing" ? <>No ongoing orders. <Link href="/marketplace" className="tap font-semibold text-primary">Find a provider</Link> to get started.</> : "Nothing here."}</p>
         )}
         {tab !== "completed" && shown.map((o) => {
           const st = SERVICE_STYLE[o.service];
