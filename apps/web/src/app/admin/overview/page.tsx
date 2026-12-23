@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ActivitySection, ApprovalsSection, ChatPanel, FinanceSection, JobsSection, Kpis, LocationsSection, RequestsSection, SupportSection, VipSection } from "@/components/admin/sections";
+import { ActivitySection, AttentionStrip, ApprovalsSection, ChatPanel, FinanceSection, JobsSection, Kpis, LocationsSection, RequestsSection, SupportSection, VipSection } from "@/components/admin/sections";
 import { pickMonth } from "@/lib/time";
 
 const wait = <p className="rounded-2xl bg-surface p-6 text-muted">Loading…</p>;
@@ -10,6 +10,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/admin/over
   const month = pickMonth((await searchParams).month);
   return (
     <>
+      <Suspense fallback={wait}><AttentionStrip /></Suspense>
       <Suspense fallback={wait}><Kpis month={month} /></Suspense>
       <Suspense fallback={wait}><FinanceSection month={month} /></Suspense>
       <Suspense fallback={wait}><ApprovalsSection limit={5} basePath="/admin/overview" /></Suspense>

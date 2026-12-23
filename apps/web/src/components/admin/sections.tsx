@@ -35,6 +35,47 @@ async function finance(key: string): Promise<{ raw: MonthlyFinance; calc: Return
 
 const change = (cur: number, prev: number) => (prev > 0 ? `${cur >= prev ? "+" : "−"}${Math.abs(Math.round(((cur - prev) / prev) * 1000) / 10)}% vs last month` : null);
 
+/* ---------- Needs you ---------- */
+export async function AttentionStrip() {
+  const supabase = await createClient();
+  const [{ data: o }, { count: disputes }, { count: withdrawals }] = await Promise.all([
+    supabase.rpc("admin_overview"),
+    supabase.from("orders").select("*", { count: "exact", head: true }).eq("status", "disputed").eq("escrow_status", "held"),
+    supabase.from("payouts").select("*", { count: "exact", head: true }).eq("status", "pending"),
+  ]);
+  const s = (o ?? {}) as Record<string, number>;
+  const items = [
+    { href: "/admin/orders?g=attention", label: "Disputes to decide", n: disputes ?? 0, hint: "Money held in escrow" },
+    { href: "/admin/requests", label: "Car washes to assign", n: s.requests_to_assign ?? 0, hint: "Waiting for a partner" },
+    { href: "/admin/approvals", label: "Providers to approve", n: s.pending_approvals ?? 0, hint: "Check CAC, NIN and BVN" },
+    { href: "/admin/payouts", label: "Withdrawals to settle", n: withdrawals ?? 0, hint: "Requested by users" },
+    { href: "/admin/chat?f=reply", label: "Open tickets", n: s.open_tickets ?? 0, hint: "Customers and providers" },
+  ];
+  const todo = items.filter((i) => i.n > 0);
+  return (
+    <section aria-labelledby="need-h" className="flex flex-col gap-3">
+      <div className="flex items-center gap-3">
+        <h2 id="need-h" className={h2}>Needs you</h2>
+        {todo.length > 0 ? <span className="rounded-full bg-warning-bg px-2.5 py-1 text-xs font-bold text-warning">{todo.reduce((a, i) => a + i.n, 0)} to do</span>
+          : <span className="rounded-full bg-primary-tint px-2.5 py-1 text-xs font-bold text-primary">All clear</span>}
+      </div>
+      {todo.length === 0 ? <p className="rounded-2xl border border-border bg-surface p-5 text-sm text-text-2">Nothing is waiting on you right now.</p> : (
+        <ul className="stagger grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+          {todo.map((i) => (
+            <li key={i.href}>
+              <Link href={i.href} className="lift flex h-full flex-col gap-1 rounded-[14px] border border-warning bg-warning-bg p-4">
+                <span className="num text-[28px] font-extrabold leading-none">{i.n}</span>
+                <span className="text-sm font-bold">{i.label}</span>
+                <span className="text-xs text-text-2">{i.hint}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 /* ---------- Key numbers ---------- */
 export async function Kpis({ month }: { month: string }) {
   const supabase = await createClient();
@@ -49,21 +90,21 @@ export async function Kpis({ month }: { month: string }) {
   ]);
   const s = (o ?? {}) as Record<string, number>;
   const providers = (s.providers_business ?? 0) + (s.providers_individual ?? 0) + (s.partners ?? 0);
-  const tile = "flex flex-col gap-1.5 rounded-[14px] border border-border bg-surface p-[18px]";
+  const tile = "lift flex flex-col gap-1.5 rounded-[14px] border border-border bg-surface p-[18px]";
   const label = "text-[13px] text-muted";
   const value = "text-[28px] font-extrabold";
   return (
-    <section aria-label="Key numbers" className="grid grid-cols-2 gap-3.5 md:grid-cols-3 xl:grid-cols-6">
-      <div className={tile}><span className={label}>Total users</span><span className={value}>{(users ?? 0).toLocaleString("en-NG")}</span>
-        <span className="text-xs font-semibold text-primary">{newUsers ? `+${newUsers} this month` : "None new this month"}</span></div>
+    <section aria-label="Key numbers" className="stagger grid grid-cols-2 gap-3.5 md:grid-cols-3 xl:grid-cols-6">
+      <Link href="/admin/registrations" className={tile}><span className={label}>Total users</span><span className={value}>{(users ?? 0).toLocaleString("en-NG")}</span>
+        <span className="text-xs font-semibold text-primary">{newUsers ? `+${newUsers} this month` : "None new this month"}</span></Link>
       <div className={tile}><span className={label}>On the website now</span><span className={value}>—</span><span className="text-xs text-muted">Live visitors aren&apos;t tracked yet</span></div>
-      <div className={tile}><span className={label}>Service providers</span><span className={value}>{providers.toLocaleString("en-NG")}</span>
-        <span className="text-xs text-muted">{s.providers_business ?? 0} shops · {s.providers_individual ?? 0} individuals · {s.partners ?? 0} car wash</span></div>
-      <div className={tile}><span className={label}>Employees</span><span className={value}>{s.employees ?? 0}</span><span className="text-xs text-muted">Admin accounts</span></div>
-      <div className={tile}><span className={label}>Income (month)</span><span className={value}>{cur ? money(cur.calc.income) : "—"}</span>
-        <span className="text-xs font-semibold text-primary">{cur && prev && change(cur.calc.income, prev.calc.income)}</span></div>
-      <div className="flex flex-col gap-1.5 rounded-[14px] bg-primary p-[18px] text-white"><span className="text-[13px] text-[#cdebe1]">Net profit (month)</span>
-        <span className={value}>{cur ? money(cur.calc.profit) : "—"}</span><span className="text-xs text-[#cdebe1]">{cur ? `${cur.calc.margin}% margin` : "Finance access needed"}</span></div>
+      <Link href="/admin/staff" className={tile}><span className={label}>Service providers</span><span className={value}>{providers.toLocaleString("en-NG")}</span>
+        <span className="text-xs text-muted">{s.providers_business ?? 0} shops · {s.providers_individual ?? 0} individuals · {s.partners ?? 0} car wash</span></Link>
+      <Link href="/admin/staff" className={tile}><span className={label}>Employees</span><span className={value}>{s.employees ?? 0}</span><span className="text-xs text-muted">Admin accounts</span></Link>
+      <Link href="/admin/income" className={tile}><span className={label}>Income (month)</span><span className={value}>{cur ? money(cur.calc.income) : "—"}</span>
+        <span className="text-xs font-semibold text-primary">{cur && prev && change(cur.calc.income, prev.calc.income)}</span></Link>
+      <Link href="/admin/income" className="lift flex flex-col gap-1.5 rounded-[14px] bg-primary p-[18px] text-white"><span className="text-[13px] text-[#cdebe1]">Net profit (month)</span>
+        <span className={value}>{cur ? money(cur.calc.profit) : "—"}</span><span className="text-xs text-[#cdebe1]">{cur ? `${cur.calc.margin}% margin` : "Finance access needed"}</span></Link>
     </section>
   );
 }
@@ -95,15 +136,17 @@ export async function FinanceSection({ month }: { month: string }) {
           {results.map((r, i) => {
             const inc = r?.calc.income ?? 0;
             const prof = Math.max(0, r?.calc.profit ?? 0);
+            const on = months[i].key === month;
             return (
-              <div key={months[i].key} className="flex h-full items-end justify-center gap-1">
-                <span className="w-[22px] rounded-t bg-[#a8d5c6]" style={{ height: `${(inc / max) * 100}%`, minHeight: inc > 0 ? 3 : 0 }} />
-                <span className="w-[22px] rounded-t bg-primary" style={{ height: `${(prof / max) * 100}%`, minHeight: prof > 0 ? 3 : 0 }} />
+              <div key={months[i].key} title={`${months[i].label}: income ${money(inc)}, profit ${money(r?.calc.profit ?? 0)}`} className={`relative flex h-full items-end justify-center gap-1 ${on ? "" : "opacity-55"}`}>
+                {on && inc > 0 && <span className="num absolute -top-1 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-bold text-primary">{money(inc)}</span>}
+                <span className="bar-grow w-[min(22px,32%)] rounded-t bg-[#a8d5c6]" style={{ height: `${(inc / max) * 92}%`, minHeight: inc > 0 ? 3 : 0 }} />
+                <span className="bar-grow w-[min(22px,32%)] rounded-t bg-primary" style={{ height: `${(prof / max) * 92}%`, minHeight: prof > 0 ? 3 : 0 }} />
               </div>
             );
           })}
         </div>
-        <div className="-mt-2.5 grid grid-cols-6 gap-4 text-center text-xs text-muted">{months.map((m) => <span key={m.key}>{m.label}</span>)}</div>
+        <div className="-mt-2.5 grid grid-cols-6 gap-4 text-center text-xs text-muted">{months.map((m) => <span key={m.key} className={m.key === month ? "font-bold text-ink" : ""}>{m.label}</span>)}</div>
       </section>
       <section aria-labelledby="calc-h" className={`${card} flex-[2_1_320px]`}>
         <h2 id="calc-h" className={h2}>Profit calculation · {long.split(" ")[0]}</h2>

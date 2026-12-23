@@ -13,10 +13,10 @@ export function AssignControl({ orderId, partners }: { orderId: string; partners
   const [error, setError] = useState<string>();
   if (partners.length === 0) return <p className="text-sm text-muted">No approved partners yet.</p>;
   return (
-    <div className="space-y-1">
-      <div className="flex gap-2">
+    <div className="w-full max-w-full space-y-1 sm:w-auto">
+      <div className="flex flex-wrap gap-2">
         <select value={partner} onChange={(e) => setPartner(e.target.value)} aria-label="Partner"
-          className="min-h-11 rounded-input border border-border bg-surface px-3 text-sm">
+          className="min-h-11 w-full min-w-0 max-w-full rounded-input border border-border bg-surface px-3 text-sm sm:w-auto sm:max-w-[22rem]">
           {partners.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
         <button disabled={pending} onClick={() => start(async () => setError((await assignCarwash(orderId, partner)).error))} className={primary}>
