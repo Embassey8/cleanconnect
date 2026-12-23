@@ -61,7 +61,12 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
       <div className="min-w-0 space-y-6">
       <div>
         <p className="text-sm text-muted capitalize">{service} order · {provider?.display_name ?? "CleanConnect car wash"}</p>
-        <h1 className="text-2xl font-extrabold md:text-[28px]">{STATUS_LABEL[status]}</h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="text-2xl font-extrabold md:text-[28px]">{STATUS_LABEL[status]}</h1>
+          {unpaid && !["cancelled", "declined", "expired", "completed"].includes(status) && (
+            <span className="rounded-full bg-warning-bg px-3 py-1 text-xs font-bold text-warning">{viewer === "customer" ? "Payment needed" : "Awaiting payment"}</span>
+          )}
+        </div>
       </div>
 
       {steps.includes(pos) && (
@@ -97,7 +102,12 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
         <p className="text-sm text-muted">Paid. The provider has a few minutes to respond; you&apos;re refunded in full if they can&apos;t take it.</p>
       )}
       {viewer === "provider" && status === "requested" && unpaid && (
-        <p className="text-sm text-muted">Waiting for the customer to pay. You can accept once their money is held.</p>
+        <div role="status" className="flex items-start gap-3 rounded-card border border-border bg-surface p-4">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-warning-bg text-warning" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          </span>
+          <div className="text-sm"><p className="font-bold">Waiting for the customer to pay</p><p className="mt-0.5 text-text-2">You can accept once their money is held in escrow.</p></div>
+        </div>
       )}
       {escrow === "held" && <p className="text-sm text-muted">{formatNaira(o.total)} is held in escrow until the job is confirmed.</p>}
       {escrow === "released" && viewer === "provider" && (
