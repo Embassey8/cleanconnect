@@ -80,6 +80,17 @@ export function providerNextStep(service: OrderService, status: OrderStatus, esc
   if (["awaiting_confirmation", "delivered", "awaiting_signoff"].includes(status)) {
     return { who: "waiting", text: "Waiting for the customer to confirm. Your payout is released once they do." };
   }
+  if (service === "carwash") {
+    const CW: Partial<Record<OrderStatus, string>> = {
+      assigning: "This job is offered to you. Accept it or decline.",
+      assigned: "Accepted. Tap \u201cI'm on my way\u201d when you set off.",
+      en_route: "Tap \u201cI've arrived\u201d when you get there.",
+      arrived: "Check the car's condition and take photos before you start.",
+      condition_checked: "Start washing when you're ready.",
+      washing: "Ask for sign-off when the wash is done.",
+    };
+    return CW[status] ? { who: "you", text: CW[status]! } : null;
+  }
   if (service === "laundry" && status === "received") return { who: "you", text: "Count the items and confirm the price, then start cleaning." };
   if (status === "in_progress") return { who: "you", text: "Mark the job finished when the work is done." };
   if (["accepted", "upcoming", "pickup_scheduled"].includes(status)) return { who: "you", text: "Accepted. Move it forward when you start." };

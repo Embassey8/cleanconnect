@@ -51,3 +51,10 @@ describe("provider view", () => {
     for (const s of ["completed", "cancelled", "declined", "expired", "disputed"] as const) expect(providerNextStep("cleaning", s, "released")).toBeNull();
   });
 });
+
+describe("car wash partner steps", () => {
+  it("guides each stage and waits at sign-off", () => {
+    for (const s of ["assigning", "assigned", "en_route", "arrived", "condition_checked", "washing"] as const) expect(providerNextStep("carwash", s, "held")?.who).toBe("you");
+    expect(providerNextStep("carwash", "awaiting_signoff", "held")?.who).toBe("waiting");
+  });
+});

@@ -8,6 +8,8 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { formatWhen } from "@/lib/time";
 import { ActionButtons } from "./ActionButtons";
+import { OfferButtons } from "@/components/ops/Buttons";
+import { PACKAGE, VEHICLE } from "@/lib/partner-ui";
 import { PayCard } from "./PayCard";
 import { PriceApproval } from "./PriceApproval";
 import { OrderEndBanner, END_STATES } from "./OrderEndBanner";
@@ -29,7 +31,7 @@ export async function OrderView({ id, viewer, back }: { id: string; viewer: "cus
   const supabase = await createClient();
   const { data: o } = await supabase
     .from("orders")
-    .select("id, service, status, total, subtotal, surcharge, extras_total, discount, delivery_fee, scheduled_at, is_express, notes, created_at, accept_by, escrow_status, commission_amount, commission_rate, proposed_total, providers(display_name, slug)")
+    .select("id, service, status, total, subtotal, surcharge, extras_total, discount, delivery_fee, scheduled_at, is_express, notes, created_at, accept_by, escrow_status, commission_amount, commission_rate, proposed_total, carwash_package, vehicle, is_mobile, providers(display_name, slug)")
     .eq("id", id)
     .maybeSingle();
   if (!o) notFound();
@@ -58,6 +60,9 @@ export async function OrderView({ id, viewer, back }: { id: string; viewer: "cus
   const { data: ticket } = status === "disputed"
     ? await supabase.from("support_tickets").select("id, subject, status").eq("order_id", id).eq("category", "dispute").order("created_at", { ascending: false }).limit(1).maybeSingle()
     : { data: null };
+  // Car wash partners are paid a fixed rate per job, not a share of the customer's price.
+  const partnerView = viewer === "provider" && service === "carwash";
+  const { data: job } = partnerView ? await supabase.from("carwash_jobs").select("partner_payout").eq("order_id", id).maybeSingle() : { data: null };
   const providerNext = viewer === "provider" ? providerNextStep(service, status, escrow, o.proposed_total) : null;
   const commission = o.commission_amount ?? orderCommission({ service: service === "carwash" ? "cleaning" : service, subtotal: o.subtotal, surcharge: o.surcharge, total: o.total, commissionRate: Number(o.commission_rate) });
   let available = 0;
@@ -113,6 +118,7 @@ export async function OrderView({ id, viewer, back }: { id: string; viewer: "cus
           </div>
         </div>
       )}
+      {partnerView && status === "assigning" && <OfferButtons orderId={o.id} />}
       {END_STATES.includes(status) && <OrderEndBanner status={status} viewer={viewer} escrow={escrow} total={o.total} provider={provider} ticket={ticket} />}
       {needsApproval && <PriceApproval orderId={o.id} current={o.total} proposed={o.proposed_total!} available={available} />}
       {canPay && <PayCard orderId={o.id} total={o.total} available={available} />}
@@ -134,7 +140,9 @@ export async function OrderView({ id, viewer, back }: { id: string; viewer: "cus
           <div className="text-sm"><p className="font-bold">Waiting for the customer to pay</p><p className="mt-0.5 text-text-2">You can accept once their money is held in escrow.</p></div>
         </div>
       )}
-      {escrow === "held" && !END_STATES.includes(status) && <p className="text-sm text-muted">{formatNaira(o.total)} is held in escrow until the job is confirmed.</p>}
+      {escrow === "held" && !END_STATES.includes(status) && status !== "completed" && (partnerView
+        ? <p className="text-sm text-muted">The customer has paid. Your payout is released when they sign off.</p>
+        : <p className="text-sm text-muted">{formatNaira(o.total)} is held in escrow until the job is confirmed.</p>)}
       {escrow === "refunded" && !END_STATES.includes(status) && <p className="text-sm text-muted">{formatNaira(o.total)} was refunded to the customer&apos;s wallet.</p>}
 
       <Suspense fallback={null}><OrderMedia orderId={o.id} service={service} status={status} viewer={viewer} /></Suspense>
@@ -147,6 +155,13 @@ export async function OrderView({ id, viewer, back }: { id: string; viewer: "cus
       <aside style={{ "--stick-top": "1.5rem" } as React.CSSProperties} className="stick flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1">
       <section className="rounded-card border border-border bg-surface p-4 sm:p-5">
         <h2 className="mb-2 font-extrabold">Details</h2>
+        {service === "carwash" && (
+          <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-b border-bg-admin pb-3 text-sm">
+            <dt className="text-muted">Package</dt><dd className="font-semibold">{PACKAGE[o.carwash_package ?? ""] ?? "Car wash"}</dd>
+            <dt className="text-muted">Vehicle</dt><dd className="font-semibold">{VEHICLE[o.vehicle ?? ""] ?? "—"}</dd>
+            <dt className="text-muted">Type</dt><dd className="font-semibold">{o.is_mobile ? "Mobile (at the customer)" : "Drop-off at your site"}</dd>
+          </dl>
+        )}
         <ul className="num divide-y divide-bg-admin text-sm">
           {(lines ?? []).map((l) => (
             <li key={l.id} className="flex justify-between py-2">
@@ -158,7 +173,9 @@ export async function OrderView({ id, viewer, back }: { id: string; viewer: "cus
           {o.surcharge > 0 && <div className="flex justify-between"><dt>{o.is_express ? "Express" : "Cleaning type"}</dt><dd>+{formatNaira(o.surcharge)}</dd></div>}
           {o.discount > 0 && <div className="flex justify-between"><dt>Discount</dt><dd>−{formatNaira(o.discount)}</dd></div>}
           {o.delivery_fee > 0 && <div className="flex justify-between"><dt>{service === "carwash" ? "Service fee" : "Pickup & delivery"}</dt><dd>{formatNaira(o.delivery_fee)}</dd></div>}
-          <div className="flex justify-between text-base font-extrabold"><dt>Total</dt><dd>{formatNaira(o.total)}</dd></div>
+          {partnerView
+            ? <div className="flex justify-between rounded-lg bg-primary-tint px-2.5 py-2 text-base font-extrabold text-primary"><dt>{o.escrow_status === "released" ? "You were paid" : "Your fixed payout"}</dt><dd>{formatNaira(job?.partner_payout ?? 0)}</dd></div>
+            : <div className="flex justify-between text-base font-extrabold"><dt>Total</dt><dd>{formatNaira(o.total)}</dd></div>}
           {viewer === "provider" && service !== "carwash" && !["cancelled", "declined", "expired"].includes(status) && (
             <>
               {commission > 0 && <div className="flex justify-between text-muted"><dt>CleanConnect commission ({Math.round(Number(o.commission_rate) * 100)}%)</dt><dd>−{formatNaira(commission)}</dd></div>}
@@ -166,6 +183,7 @@ export async function OrderView({ id, viewer, back }: { id: string; viewer: "cus
             </>
           )}
         </dl>
+        {viewer === "provider" && o.notes && <p className="mt-3 rounded-lg bg-bg p-3 text-sm text-text-2">“{o.notes}”</p>}
         <p className="mt-3 text-sm text-text-2">When: {formatWhen(o.scheduled_at)}</p>
         {addr
           ? <p className="text-sm text-text-2">Where: {addr.address}{addr.area ? `, ${addr.area}` : ""}</p>
