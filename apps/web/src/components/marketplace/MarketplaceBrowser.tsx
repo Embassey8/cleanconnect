@@ -69,7 +69,7 @@ export function MarketplaceBrowser({ rows, initialQuery }: { rows: ListingRow[];
         <aside aria-label="Filters" className="self-start rounded-card border border-border bg-surface p-4">
           <input type="checkbox" id="filters-toggle" className="peer sr-only" />
           <label htmlFor="filters-toggle" className="flex min-h-11 cursor-pointer items-center justify-between font-extrabold peer-focus-visible:outline lg:hidden">
-            Filters <span aria-hidden="true">▾</span>
+            Filters <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#4F5E58" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="chev"><path d="M5 7.5l5 5 5-5" /></svg>
           </label>
           <div className="hidden space-y-5 pt-4 peer-checked:block lg:block lg:pt-0">
             <div className="flex items-center justify-between">

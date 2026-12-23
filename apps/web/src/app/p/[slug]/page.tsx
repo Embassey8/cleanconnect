@@ -48,7 +48,7 @@ function ProfileView({ p, verified, stats, saved, withPhotos }: {
   return (
     <div className="space-y-5">
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
-        <Link href="/marketplace" className="text-primary">Marketplace</Link> › <Link href={`/marketplace?service=${p.service}`} className="text-primary">{laundry ? "Laundry" : "House & commercial cleaning"}</Link> › {p.display_name}
+        <Link href="/marketplace" className="tap text-primary">Marketplace</Link> › <Link href={`/marketplace?service=${p.service}`} className="tap text-primary">{laundry ? "Laundry" : "House & commercial cleaning"}</Link> › {p.display_name}
       </nav>
       <section aria-label="Provider summary" className="flex flex-wrap items-center gap-5 rounded-panel border border-border bg-surface p-5 sm:p-6">
         <span className={`grid size-20 shrink-0 place-items-center rounded-3xl text-2xl font-extrabold ${laundry ? "bg-laundry-bg text-laundry" : "bg-primary-tint text-primary"} sm:size-24 sm:text-3xl`}>

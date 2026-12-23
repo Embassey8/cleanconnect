@@ -61,7 +61,7 @@ export function AuthForm({
       </button>
       <p className="text-center text-sm text-muted">
         {login ? "New here? " : "Already have an account? "}
-        <Link href={login ? "/signup" : "/login"} className="font-semibold text-primary">
+        <Link href={login ? "/signup" : "/login"} className="tap font-semibold text-primary">
           {login ? "Create an account" : "Sign in"}
         </Link>
       </p>

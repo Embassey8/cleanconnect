@@ -219,3 +219,21 @@ input, textarea, select { transition: border-color .15s, box-shadow .2s, backgro
 @keyframes spin { to { transform: rotate(360deg); } }
 .spinner { display: inline-block; width: 1em; height: 1em; border-radius: 9999px; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
 button[aria-busy="true"] { opacity: .8; cursor: progress; }
+
+/* ───────── Mobile ─────────
+   44 px touch targets, no iOS zoom on focus, safe-area padding for notched phones. */
+.tap { position: relative; }
+.tap::before { content: ""; position: absolute; inset: -13px -8px; }
+a, button, summary, label, select, input[type="checkbox"], input[type="radio"] { touch-action: manipulation; }
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px; }
+  body { overflow-x: hidden; }
+}
+.safe-b { padding-bottom: env(safe-area-inset-bottom); }
+
+/* Bottom tab bar (mobile design): active tab gets a pill that slides in. */
+.tab-pill { transition: background-color .2s, transform .2s; }
+a[aria-current="page"] .tab-pill { background: var(--color-primary-tint); transform: translateY(-1px); }
+
+#filters-toggle:checked + label .chev { transform: rotate(180deg); }
+.chev { transition: transform .25s; }

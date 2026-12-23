@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: { title: "CleanConnect", description: "Verified cleaning, laundry and car wash, booked in minutes.", type: "website", locale: "en_NG" },
 };
 
-export const viewport: Viewport = { themeColor: "#0B6B57", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0B6B57", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
