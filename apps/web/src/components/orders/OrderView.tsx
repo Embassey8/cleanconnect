@@ -10,6 +10,7 @@ import { formatWhen } from "@/lib/time";
 import { ActionButtons } from "./ActionButtons";
 import { PayCard } from "./PayCard";
 import { PriceApproval } from "./PriceApproval";
+import { OrderEndBanner, END_STATES } from "./OrderEndBanner";
 import { OrderMedia } from "@/components/media/OrderMedia";
 import { OrderReview } from "@/components/reviews/OrderReview";
 
@@ -89,6 +90,7 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
         </div>
       )}
 
+      {END_STATES.includes(status) && <OrderEndBanner status={status} viewer={viewer} escrow={escrow} total={o.total} provider={provider} />}
       {needsApproval && <PriceApproval orderId={o.id} current={o.total} proposed={o.proposed_total!} available={available} />}
       {canPay && <PayCard orderId={o.id} total={o.total} available={available} />}
       <ActionButtons orderId={o.id} actions={actions} />
@@ -109,17 +111,17 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
           <div className="text-sm"><p className="font-bold">Waiting for the customer to pay</p><p className="mt-0.5 text-text-2">You can accept once their money is held in escrow.</p></div>
         </div>
       )}
-      {escrow === "held" && <p className="text-sm text-muted">{formatNaira(o.total)} is held in escrow until the job is confirmed.</p>}
+      {escrow === "held" && !END_STATES.includes(status) && <p className="text-sm text-muted">{formatNaira(o.total)} is held in escrow until the job is confirmed.</p>}
       {escrow === "released" && viewer === "provider" && (
         <p className="text-sm font-semibold text-primary">
           Paid out: you earned {formatNaira(o.total - (o.commission_amount ?? 0))} after {formatNaira(o.commission_amount ?? 0)} commission.
         </p>
       )}
-      {escrow === "refunded" && <p className="text-sm text-muted">{formatNaira(o.total)} was refunded to the customer&apos;s wallet.</p>}
+      {escrow === "refunded" && !END_STATES.includes(status) && <p className="text-sm text-muted">{formatNaira(o.total)} was refunded to the customer&apos;s wallet.</p>}
 
       <Suspense fallback={null}><OrderMedia orderId={o.id} service={service} status={status} viewer={viewer} /></Suspense>
       <Suspense fallback={null}><OrderReview orderId={o.id} status={status} viewer={viewer} /></Suspense>
-      {viewer === "customer" && provider && (
+      {viewer === "customer" && provider && !END_STATES.includes(status) && (
         <Link href={`/p/${provider.slug}`} className="tap inline-block text-sm font-semibold text-primary">View {provider.display_name}</Link>
       )}
       </div>
