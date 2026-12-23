@@ -9,8 +9,8 @@ async function Inner({ params }: { params: PageProps<"/partner/orders/[id]">["pa
 
 export default function PartnerOrderPage(props: PageProps<"/partner/orders/[id]">) {
   return (
-    <div className="max-w-2xl">
-      <Link href="/partner" className="mb-4 inline-block text-sm font-semibold text-primary">← Jobs</Link>
+    <div className="max-w-3xl">
+      <Link href="/partner" className="tap mb-4 inline-block text-sm font-semibold text-carwash">← Jobs</Link>
       <Suspense fallback={<p className="text-muted">Loading…</p>}><Inner params={props.params} /></Suspense>
     </div>
   );

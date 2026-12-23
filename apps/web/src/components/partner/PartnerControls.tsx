@@ -14,7 +14,7 @@ export function AvailabilityToggle({ on, tone = "carwash", onLabel = "Available 
       <button type="button" aria-pressed={on} disabled={pending}
         onClick={() => start(async () => setError((await setAvailability(!on)).error))}
         className={`flex min-h-11 items-center gap-2.5 rounded-full border px-3.5 text-sm font-bold disabled:opacity-60 ${on ? (tone === "primary" ? "border-primary bg-primary-tint text-primary" : "border-carwash bg-carwash-bg text-carwash") : "border-border bg-surface text-text-2"}`}>
-        <span className={`flex h-5 w-9 items-center rounded-full p-0.5 ${on ? `justify-end ${tone === "primary" ? "bg-primary" : "bg-carwash"}` : "justify-start bg-[#a9b7b2]"}`}><span className="size-4 rounded-full bg-white" /></span>
+        <span className={`flex h-5 w-9 items-center rounded-full p-0.5 ${on ? `justify-end ${tone === "primary" ? "bg-primary" : "bg-carwash"}` : "justify-start bg-[#a9b7b2]"}`}><span className="size-4 rounded-full bg-white shadow-sm transition-transform" /></span>
         {on ? onLabel : offLabel}
       </button>
       {error && <p role="alert" className="text-xs text-danger">{error}</p>}
