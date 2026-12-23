@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { formatNaira, starsText } from "@cleanconnect/shared";
 import { PublicShell } from "@/components/shell/PublicShell";
+import { HeroTracker } from "@/components/shell/HeroTracker";
 import { createClient } from "@/lib/supabase/server";
 
 const ICON = { fill: "none", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
@@ -99,6 +100,7 @@ export default function Home() {
             <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight md:text-[52px]">Spotless homes, fresh clothes and clean cars — booked in minutes.</h1>
             <p className="text-lg leading-relaxed text-primary-tint">Request a managed car wash at our set price, or compare verified cleaners and laundry shops by price, rating and location.</p>
           </div>
+          <div className="absolute right-6 top-14 hidden lg:block md:top-[72px]"><HeroTracker /></div>
           <form action="/marketplace" method="get" className="rise rise-2 flex max-w-[980px] flex-wrap items-stretch gap-2.5 rounded-2xl bg-surface p-3 shadow-[0_20px_50px_-20px_rgb(0,0,0,.45)]">
             <label className={`${field} flex-[2_1_260px]`}>
               <span className={label}>What do you need?</span>

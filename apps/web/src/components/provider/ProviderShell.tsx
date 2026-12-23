@@ -4,7 +4,13 @@ import { Suspense, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/login/actions";
-import { TabBar, TabBarSpacer, type Tab } from "@/components/shell/TabBar";
+import { NavIcon, TabBar, TabBarSpacer, type Tab, type TAB_ICONS } from "@/components/shell/TabBar";
+
+const NAV_ICON: Record<string, keyof typeof TAB_ICONS> = {
+  "/provider": "list", "/provider/prices": "tag", "/provider/areas": "pin", "/provider/delivery": "truck", "/provider/hours": "clock",
+  "/provider/team": "people", "/provider/wallet": "wallet", "/messages": "chat", "/provider/reviews": "star",
+  "/provider/profile": "check", "/provider/vip": "crown", "/support": "help",
+};
 
 const PROVIDER_TABS_BAR = (service: "cleaning" | "laundry"): Tab[] => [
   { href: "/provider", label: "Orders", icon: "list", also: ["/provider/orders"] },
@@ -55,7 +61,7 @@ function Nav({ path, subtitle, service, onNavigate }: { path: string; subtitle: 
           const active = n.match ? n.match(path) : path === n.href || path.startsWith(`${n.href}/`);
           return (
             <Link key={n.href} href={n.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
-              className={`flex min-h-[42px] items-center rounded-lg px-3 text-sm ${active ? "bg-primary-tint font-bold text-primary" : n.vip ? "font-semibold text-vip hover:bg-bg" : "text-text-2 hover:bg-bg"}`}>{n.label}</Link>
+              className={`flex min-h-[42px] items-center gap-2.5 rounded-lg px-3 text-sm ${active ? "bg-primary-tint font-bold text-primary" : n.vip ? "font-semibold text-vip hover:bg-bg" : "text-text-2 hover:bg-bg"}`}><NavIcon name={NAV_ICON[n.href]} />{n.label}</Link>
           );
         })}
       </nav>
@@ -82,7 +88,7 @@ function Shell({ subtitle, service, children }: { subtitle: string; service: "cl
       <aside aria-label="Provider navigation" className="hidden w-[250px] shrink-0 flex-col gap-[18px] overflow-y-auto border-r border-border bg-surface px-3 py-5 md:sticky md:top-0 md:flex md:h-screen">
         <Nav path={path} subtitle={subtitle} service={service} />
       </aside>
-      <main className="flex min-w-0 flex-1 flex-col gap-[22px] p-4 md:p-7">{children}<TabBarSpacer /></main>
+      <main className="mx-auto flex w-full min-w-0 max-w-[1560px] flex-1 flex-col gap-[22px] p-4 md:p-7">{children}<TabBarSpacer /></main>
       <TabBar tabs={PROVIDER_TABS_BAR(service)} label="Provider tabs" />
     </div>
   );

@@ -246,3 +246,16 @@ a[aria-current="page"] .tab-carwash { background: var(--color-carwash-bg); trans
 .chip-row > * { flex-shrink: 0; scroll-snap-align: start; }
 @media (min-width: 768px) { .chip-row { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; } }
 .chip-row a, .chip-row button { white-space: nowrap; }
+
+/* Hero tracker: steps tick through in turn, then loop. */
+@keyframes step-on { 0%, 8% { background: transparent; color: rgb(255 255 255 / .7); border-color: rgb(255 255 255 / .4); } 14%, 88% { background: var(--color-accent); color: var(--color-ink); border-color: var(--color-accent); } 100% { background: transparent; color: rgb(255 255 255 / .7); border-color: rgb(255 255 255 / .4); } }
+@keyframes label-on { 0%, 8% { opacity: .55; } 14%, 88% { opacity: 1; } 100% { opacity: .55; } }
+@keyframes check-on { 0%, 12% { opacity: 0; transform: scale(.4); } 18%, 88% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+.track-dot { animation: step-on 10s linear infinite; animation-delay: calc(var(--i) * 1.4s); }
+.track-label { animation: label-on 10s linear infinite; animation-delay: calc(var(--i) * 1.4s); }
+.track-check { animation: check-on 10s linear infinite; animation-delay: calc(var(--i) * 1.4s); opacity: 0; }
+
+/* Desktop: sticky side columns, content width cap on ultra-wide screens, table row hover. */
+@media (min-width: 1024px) { .stick { position: sticky; top: 5.5rem; align-self: flex-start; } }
+table tbody tr { transition: background-color .12s; }
+table tbody tr:hover { background: rgb(16 32 27 / .03); }

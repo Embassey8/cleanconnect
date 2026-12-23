@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { PublicShell } from "@/components/shell/PublicShell";
 import { AuthForm } from "@/components/auth/AuthForm";
+import { AuthLayout } from "@/components/auth/AuthLayout";
 import { signUp } from "@/app/login/actions";
 
 async function Form({ searchParams }: { searchParams: PageProps<"/signup">["searchParams"] }) {
@@ -11,7 +12,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/signup">["sear
 export default function SignupPage(props: PageProps<"/signup">) {
   return (
     <PublicShell>
-      <Suspense><Form searchParams={props.searchParams} /></Suspense>
+      <AuthLayout title="Join CleanConnect" subtitle="Book verified cleaners, laundry shops and car wash, all from one wallet."><Suspense><Form searchParams={props.searchParams} /></Suspense></AuthLayout>
     </PublicShell>
   );
 }

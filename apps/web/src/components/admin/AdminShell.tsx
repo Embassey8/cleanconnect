@@ -5,7 +5,12 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ADMIN_NAV, navFor } from "./nav";
 import { signOut } from "@/app/login/actions";
-import { TabBar, TabBarSpacer } from "@/components/shell/TabBar";
+import { NavIcon, TabBar, TabBarSpacer, type TAB_ICONS } from "@/components/shell/TabBar";
+
+const NAV_ICON: Record<string, keyof typeof TAB_ICONS> = {
+  "/admin/overview": "chart", "/admin/approvals": "check", "/admin/registrations": "user", "/admin/applications": "list", "/admin/staff": "pin",
+  "/admin/requests": "car", "/admin/vip": "crown", "/admin/income": "wallet", "/admin/payouts": "tag", "/admin/support": "help", "/admin/chat": "chat",
+};
 
 export interface ShellInfo {
   name: string;
@@ -35,7 +40,7 @@ function Sidebar({ info, path, onNavigate }: { info: ShellInfo; path: string; on
               {n.group && n.href !== "/admin/overview" && <span className="px-3 pb-1.5 pt-3.5 text-[11px] font-bold tracking-[0.08em] text-[#a9b7b2]">{n.group}</span>}
               <Link href={n.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
                 className={`flex min-h-[42px] items-center justify-between gap-2.5 rounded-lg border-l-[3px] px-3 text-sm ${active ? "border-accent bg-[#22352f] font-bold text-white" : "border-transparent font-medium text-[#d5deda] hover:bg-[#1b2c26]"}`}>
-                {n.label}
+                <span className="flex items-center gap-2.5"><NavIcon name={NAV_ICON[n.href]} />{n.label}</span>
                 {count > 0 && <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${active ? "bg-accent text-ink" : "bg-[#3a4e47] text-white"}`}>{count}</span>}
               </Link>
             </div>
@@ -106,7 +111,7 @@ export function AdminShell({ info, children }: { info: ShellInfo; children: Reac
       <aside aria-label="Admin navigation" className="hidden w-[260px] shrink-0 flex-col gap-[18px] overflow-y-auto bg-ink px-3.5 py-[22px] text-white md:sticky md:top-0 md:flex md:h-screen">
         <Sidebar info={info} path={path} />
       </aside>
-      <main className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-7">
+      <main className="mx-auto flex w-full min-w-0 max-w-[1560px] flex-1 flex-col gap-6 p-4 md:p-7">
         <Suspense fallback={<div className="h-20" />}><Header info={info} path={path} /></Suspense>
         {children}
         <TabBarSpacer />

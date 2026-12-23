@@ -4,7 +4,11 @@ import { Suspense, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/login/actions";
-import { TabBar, TabBarSpacer, type Tab } from "@/components/shell/TabBar";
+import { NavIcon, TabBar, TabBarSpacer, type Tab, type TAB_ICONS } from "@/components/shell/TabBar";
+
+const NAV_ICON: Record<string, keyof typeof TAB_ICONS> = {
+  "/partner": "list", "/partner/schedule": "calendar", "/partner/rates": "tag", "/partner/wallet": "wallet", "/partner/score": "star", "/support": "help",
+};
 
 const PARTNER_TABS: Tab[] = [
   { href: "/partner", label: "Jobs", icon: "list", also: ["/partner/orders"] },
@@ -37,7 +41,7 @@ function Nav({ path, onNavigate }: { path: string; onNavigate?: () => void }) {
           const active = n.match ? n.match(path) : path === n.href || path.startsWith(`${n.href}/`);
           return (
             <Link key={n.href} href={n.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
-              className={`flex min-h-[42px] items-center rounded-lg px-3 text-sm ${active ? "bg-carwash-bg font-bold text-carwash" : "text-text-2 hover:bg-bg"}`}>{n.label}</Link>
+              className={`flex min-h-[42px] items-center gap-2.5 rounded-lg px-3 text-sm ${active ? "bg-carwash-bg font-bold text-carwash" : "text-text-2 hover:bg-bg"}`}><NavIcon name={NAV_ICON[n.href]} />{n.label}</Link>
           );
         })}
       </nav>
@@ -67,7 +71,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <aside aria-label="Partner navigation" className="hidden w-[250px] shrink-0 flex-col gap-[18px] overflow-y-auto border-r border-border bg-surface px-3 py-5 md:sticky md:top-0 md:flex md:h-screen">
         <Nav path={path} />
       </aside>
-      <main className="flex min-w-0 flex-1 flex-col gap-[22px] p-4 md:p-7">{children}<TabBarSpacer /></main>
+      <main className="mx-auto flex w-full min-w-0 max-w-[1560px] flex-1 flex-col gap-[22px] p-4 md:p-7">{children}<TabBarSpacer /></main>
       <TabBar tabs={PARTNER_TABS} label="Partner tabs" accent="carwash" />
     </div>
   );

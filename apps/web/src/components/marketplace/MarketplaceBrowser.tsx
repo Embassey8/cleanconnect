@@ -66,7 +66,7 @@ export function MarketplaceBrowser({ rows, initialQuery }: { rows: ListingRow[];
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        <aside aria-label="Filters" className="self-start rounded-card border border-border bg-surface p-4">
+        <aside aria-label="Filters" className="stick self-start rounded-card border border-border bg-surface p-4">
           <input type="checkbox" id="filters-toggle" className="peer sr-only" />
           <label htmlFor="filters-toggle" className="flex min-h-11 cursor-pointer items-center justify-between font-extrabold peer-focus-visible:outline lg:hidden">
             Filters <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#4F5E58" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="chev"><path d="M5 7.5l5 5 5-5" /></svg>

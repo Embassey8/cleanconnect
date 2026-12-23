@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { resendConfirmation, type AuthState } from "@/app/login/actions";
 
-const input = "min-h-11 w-full rounded-input border border-border bg-surface px-3 text-sm";
+const input = "mt-1.5 min-h-11 w-full rounded-input border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25";
 
 export function AuthForm({
   mode, action, next,
@@ -15,7 +15,7 @@ export function AuthForm({
   const confirmEmail = resent.confirmEmail ?? state.confirmEmail;
   if (confirmEmail) {
     return (
-      <div className="mx-auto w-full max-w-sm space-y-4 rounded-card border border-border bg-surface p-6" role="status">
+      <div className="mx-auto w-full max-w-sm space-y-4" role="status">
         <div className="flex size-12 items-center justify-center rounded-full bg-primary-tint" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0b6b57" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
         </div>
@@ -39,7 +39,7 @@ export function AuthForm({
     );
   }
   return (
-    <form action={formAction} className="mx-auto w-full max-w-sm space-y-4 rounded-card border border-border bg-surface p-6">
+    <form action={formAction} className="mx-auto w-full max-w-sm space-y-4">
       <h1 className="text-xl font-extrabold">{login ? "Sign in" : "Create your account"}</h1>
       {next && <input type="hidden" name="next" value={next} />}
       {!login && (
