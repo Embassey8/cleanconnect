@@ -90,7 +90,7 @@ async function Jobs() {
       </section>
 
       {active ? (
-        <section aria-labelledby="aj-h" className="stick flex flex-col gap-3.5 rounded-2xl border border-border bg-surface p-5">
+        <section aria-labelledby="aj-h" style={{ "--stick-top": "1.5rem" } as React.CSSProperties} className="stick flex flex-col gap-3.5 rounded-2xl border border-border bg-surface p-5">
           <div className="flex flex-wrap justify-between gap-2.5">
             <h2 id="aj-h" className="text-lg font-extrabold">Active job · {jobTitle(active)}</h2>
             <span className="text-[13px] text-muted">{one(active.order_addresses)?.area ?? "—"} · {formatWhen(active.scheduled_at)}</span>

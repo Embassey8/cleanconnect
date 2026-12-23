@@ -256,6 +256,6 @@ a[aria-current="page"] .tab-carwash { background: var(--color-carwash-bg); trans
 .track-check { animation: check-on 10s linear infinite; animation-delay: calc(var(--i) * 1.4s); opacity: 0; }
 
 /* Desktop: sticky side columns, content width cap on ultra-wide screens, table row hover. */
-@media (min-width: 1024px) { .stick { position: sticky; top: 5.5rem; align-self: flex-start; } }
+@media (min-width: 1024px) { .stick { position: sticky; top: var(--stick-top, 5.5rem); align-self: flex-start; } }
 table tbody tr { transition: background-color .12s; }
 table tbody tr:hover { background: rgb(16 32 27 / .03); }

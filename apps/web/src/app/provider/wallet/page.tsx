@@ -35,7 +35,7 @@ async function Earnings() {
 
 export default function ProviderWallet() {
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-5xl">
       <h1 className="mb-6 text-2xl font-extrabold">Earnings &amp; wallet</h1>
       <Suspense fallback={null}><Earnings /></Suspense>
       <Suspense fallback={<p className="text-muted">Loading…</p>}><WalletView /></Suspense>

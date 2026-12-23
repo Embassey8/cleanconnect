@@ -47,10 +47,11 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
   }
 
   return (
-    <div className="space-y-6">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+      <div className="min-w-0 space-y-6">
       <div>
         <p className="text-sm text-muted capitalize">{service} order · {provider?.display_name ?? "CleanConnect car wash"}</p>
-        <h1 className="text-2xl font-extrabold">{STATUS_LABEL[status]}</h1>
+        <h1 className="text-2xl font-extrabold md:text-[28px]">{STATUS_LABEL[status]}</h1>
       </div>
 
       {steps.includes(status) && (
@@ -58,9 +59,18 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
           <div className="h-2 overflow-hidden rounded-full bg-bg-admin">
             <div className="bar-fill h-full bg-primary" style={{ width: `${Math.round(progressFraction(service, status) * 100)}%` }} />
           </div>
-          <ol className="mt-2 flex justify-between text-[11px] text-muted">
-            {steps.map((s) => <li key={s} className={s === status ? "font-bold text-primary" : ""}>{STATUS_LABEL[s].split(" ")[0]}</li>)}
+          <ol className="mt-2.5 flex justify-between text-[11px] text-muted">
+            {steps.map((s, i) => {
+              const at = steps.indexOf(status);
+              return (
+                <li key={s} aria-current={s === status ? "step" : undefined} className={`flex flex-col items-center gap-1 ${s === status ? "font-bold text-primary" : i < at ? "font-semibold text-text-2" : ""}`}>
+                  <span className={`size-2.5 rounded-full ${i < at ? "bg-primary" : s === status ? "bg-primary ring-4 ring-primary/20" : "bg-border"}`} />
+                  <span className="max-md:hidden">{STATUS_LABEL[s].split(" ")[0]}</span>
+                </li>
+              );
+            })}
           </ol>
+          <p className="mt-2 text-xs font-semibold text-text-2 md:hidden">Step {steps.indexOf(status) + 1} of {steps.length} · {STATUS_LABEL[status]}</p>
         </div>
       )}
 
@@ -87,16 +97,24 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
       )}
       {escrow === "refunded" && <p className="text-sm text-muted">{formatNaira(o.total)} was refunded to the customer&apos;s wallet.</p>}
 
-      <section className="rounded-card border border-border bg-surface p-4">
+      <Suspense fallback={null}><OrderMedia orderId={o.id} service={service} status={status} viewer={viewer} /></Suspense>
+      <Suspense fallback={null}><OrderReview orderId={o.id} status={status} viewer={viewer} /></Suspense>
+      {viewer === "customer" && provider && (
+        <Link href={`/p/${provider.slug}`} className="tap inline-block text-sm font-semibold text-primary">View {provider.display_name}</Link>
+      )}
+      </div>
+
+      <aside style={{ "--stick-top": "1.5rem" } as React.CSSProperties} className="stick flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1">
+      <section className="rounded-card border border-border bg-surface p-4 sm:p-5">
         <h2 className="mb-2 font-extrabold">Details</h2>
-        <ul className="divide-y divide-bg-admin text-sm">
+        <ul className="num divide-y divide-bg-admin text-sm">
           {(lines ?? []).map((l) => (
             <li key={l.id} className="flex justify-between py-2">
               <span>{l.counted_qty ?? l.qty} × {l.label}{l.counted_qty != null && l.counted_qty !== l.qty ? <span className="ml-1 text-xs text-warning">(booked {l.qty})</span> : null}{l.tag ? <span className="ml-1 text-xs text-muted">· tag {l.tag}</span> : null}</span><span>{formatNaira((l.counted_qty ?? l.qty) * l.unit_price)}</span>
             </li>
           ))}
         </ul>
-        <dl className="mt-3 space-y-1 border-t border-border pt-3 text-sm">
+        <dl className="num mt-3 space-y-1 border-t border-border pt-3 text-sm">
           {o.surcharge > 0 && <div className="flex justify-between"><dt>{o.is_express ? "Express" : "Cleaning type"}</dt><dd>+{formatNaira(o.surcharge)}</dd></div>}
           {o.discount > 0 && <div className="flex justify-between"><dt>Discount</dt><dd>−{formatNaira(o.discount)}</dd></div>}
           {o.delivery_fee > 0 && <div className="flex justify-between"><dt>{service === "carwash" ? "Service fee" : "Pickup & delivery"}</dt><dd>{formatNaira(o.delivery_fee)}</dd></div>}
@@ -108,21 +126,19 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
           : viewer === "provider" && <p className="text-sm text-muted">The customer&apos;s address is shown after you accept.</p>}
       </section>
 
-      <Suspense fallback={null}><OrderMedia orderId={o.id} service={service} status={status} viewer={viewer} /></Suspense>
-      <Suspense fallback={null}><OrderReview orderId={o.id} status={status} viewer={viewer} /></Suspense>
-
-      {viewer === "customer" && provider && (
-        <Link href={`/p/${provider.slug}`} className="inline-block text-sm font-semibold text-primary">View {provider.display_name}</Link>
-      )}
-
-      <section>
-        <h2 className="mb-2 font-extrabold">History</h2>
-        <ol className="space-y-1 text-sm text-text-2">
-          {(events ?? []).map((e) => (
-            <li key={e.id}>{STATUS_LABEL[e.status as OrderStatus]} · <span className="text-muted">{formatWhen(e.created_at)}</span></li>
+      {(events ?? []).length > 0 && <section className="rounded-card border border-border bg-surface p-4 sm:p-5">
+        <h2 className="mb-3 font-extrabold">History</h2>
+        <ol className="flex flex-col text-sm">
+          {(events ?? []).map((e, i, all) => (
+            <li key={e.id} className="relative flex gap-3 pb-3.5 last:pb-0">
+              {i < all.length - 1 && <span className="absolute left-[4.5px] top-3 h-full w-px bg-border" aria-hidden="true" />}
+              <span className={`relative mt-1.5 size-2.5 shrink-0 rounded-full ${i === all.length - 1 ? "bg-primary ring-4 ring-primary/20" : "bg-border"}`} />
+              <span className="flex flex-col"><span className={i === all.length - 1 ? "font-bold" : "text-text-2"}>{STATUS_LABEL[e.status as OrderStatus]}</span><span className="text-xs text-muted">{formatWhen(e.created_at)}</span></span>
+            </li>
           ))}
         </ol>
-      </section>
+      </section>}
+      </aside>
     </div>
   );
 }
