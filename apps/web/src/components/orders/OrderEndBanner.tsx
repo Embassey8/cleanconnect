@@ -31,13 +31,16 @@ function copyFor(status: OrderStatus, viewer: "customer" | "provider", escrow: E
         body: `${customer ? "The provider didn't answer before the deadline." : "It wasn't answered before the deadline."} ${money}`.trim() };
     default:
       return { icon: "alert", tone: "warn", title: "This order is under review",
-        body: `CleanConnect support will review this. ${formatNaira(total)} stays held in escrow until it is resolved.` };
+        body: customer
+          ? `You reported a problem. CleanConnect support will review it, and ${formatNaira(total)} stays held in escrow until it is decided.`
+          : `The customer reported a problem. CleanConnect support will review it, and ${formatNaira(total)} stays held in escrow until it is decided.` };
   }
 }
 
 /** Explains how a cancelled, declined, expired or disputed order ended, what happened to the money, and what to do next. */
-export function OrderEndBanner({ status, viewer, escrow, total, provider }: {
+export function OrderEndBanner({ status, viewer, escrow, total, provider, ticket }: {
   status: OrderStatus; viewer: "customer" | "provider"; escrow: EscrowStatus; total: number; provider: { display_name: string; slug: string } | null;
+  ticket?: { id: string; subject: string; status: string } | null;
 }) {
   const c = copyFor(status, viewer, escrow, total, provider?.display_name ?? null);
   const warn = c.tone === "warn";
@@ -53,10 +56,14 @@ export function OrderEndBanner({ status, viewer, escrow, total, provider }: {
           <p className="mt-1 text-sm text-text-2">{c.body}</p>
         </div>
       </div>
+      {status === "disputed" && <DisputeSteps viewer={viewer} />}
+      {viewer === "customer" && status === "disputed" && ticket && (
+        <p className="text-sm text-text-2">Your report: <strong>{ticket.subject}</strong> · <Link href={`/support/${ticket.id}`} className="tap font-bold text-primary underline">View conversation with support</Link></p>
+      )}
       {viewer === "customer" && (
         <div className="flex flex-wrap gap-2">
           {status === "disputed"
-            ? <Link href="/support" className={`${link} bg-primary text-white hover:bg-primary-hover`}>Contact support</Link>
+            ? (!ticket && <Link href="/support" className={`${link} bg-primary text-white hover:bg-primary-hover`}>Contact support</Link>)
             : <>
                 {provider && status !== "declined" && <Link href={`/p/${provider.slug}`} className={`${link} bg-primary text-white hover:bg-primary-hover`}>Book {provider.display_name} again</Link>}
                 <Link href="/marketplace" className={`${link} ${provider && status !== "declined" ? "border border-border bg-surface" : "bg-primary text-white hover:bg-primary-hover"}`}>Find another provider</Link>
@@ -65,5 +72,27 @@ export function OrderEndBanner({ status, viewer, escrow, total, provider }: {
       )}
       {viewer === "provider" && status === "disputed" && <Link href="/support" className={`${link} self-start border border-border bg-surface`}>Contact support</Link>}
     </section>
+  );
+}
+
+function DisputeSteps({ viewer }: { viewer: "customer" | "provider" }) {
+  const steps = [
+    { t: "Problem reported", d: viewer === "customer" ? "Your report is with support." : "The customer's report is with support.", done: true },
+    { t: "Support reviews", d: "They look at the order, photos and messages.", done: false, current: true },
+    { t: "Decision", d: "The money is either paid to the provider or refunded to the customer.", done: false },
+  ];
+  return (
+    <ol aria-label="What happens next" className="flex flex-col rounded-input bg-surface/70 p-3 text-sm">
+      {steps.map((s, i) => (
+        <li key={s.t} className="relative flex gap-3 pb-3 last:pb-0">
+          {i < steps.length - 1 && <span aria-hidden="true" className="absolute left-[9px] top-5 h-[calc(100%-8px)] w-px bg-border" />}
+          <span aria-hidden="true" className={`relative mt-0.5 flex size-[19px] shrink-0 items-center justify-center rounded-full border-2 ${s.done ? "border-primary bg-primary text-white" : s.current ? "border-warning bg-surface" : "border-border bg-surface"}`}>
+            {s.done && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>}
+            {s.current && <i className="size-1.5 animate-pulse rounded-full bg-warning" />}
+          </span>
+          <span className="flex flex-col"><span className={s.current ? "font-bold" : s.done ? "font-semibold" : "text-text-2"}>{s.t}</span><span className="text-xs text-muted">{s.d}</span></span>
+        </li>
+      ))}
+    </ol>
   );
 }

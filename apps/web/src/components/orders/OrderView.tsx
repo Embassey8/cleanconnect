@@ -51,6 +51,10 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
   // Car wash is only charged once a partner is assigned.
   const needsApproval = viewer === "customer" && status === "awaiting_price_approval" && o.proposed_total != null;
   const canPay = viewer === "customer" && unpaid && (service === "carwash" ? status === "assigning" : ["requested", "accepted"].includes(status));
+  // The customer's own dispute ticket (RLS hides other people's tickets, so providers get none).
+  const { data: ticket } = status === "disputed"
+    ? await supabase.from("support_tickets").select("id, subject, status").eq("order_id", id).eq("category", "dispute").order("created_at", { ascending: false }).limit(1).maybeSingle()
+    : { data: null };
   let available = 0;
   if (canPay || needsApproval) {
     const { data: bal } = await supabase.from("wallet_balances").select("available");
@@ -90,7 +94,7 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
         </div>
       )}
 
-      {END_STATES.includes(status) && <OrderEndBanner status={status} viewer={viewer} escrow={escrow} total={o.total} provider={provider} />}
+      {END_STATES.includes(status) && <OrderEndBanner status={status} viewer={viewer} escrow={escrow} total={o.total} provider={provider} ticket={ticket} />}
       {needsApproval && <PriceApproval orderId={o.id} current={o.total} proposed={o.proposed_total!} available={available} />}
       {canPay && <PayCard orderId={o.id} total={o.total} available={available} />}
       <ActionButtons orderId={o.id} actions={actions} />

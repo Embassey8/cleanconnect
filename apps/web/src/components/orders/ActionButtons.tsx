@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { ACTION_LABEL, type OrderStatus } from "@cleanconnect/shared";
 import { advanceOrder } from "@/app/account/orders/actions";
+import { ReportProblem } from "./ReportProblem";
 
 const DANGER: OrderStatus[] = ["declined", "cancelled", "disputed"];
 
@@ -13,7 +14,7 @@ export function ActionButtons({ orderId, actions }: { orderId: string; actions: 
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
-        {actions.map((a) => (
+        {actions.map((a) => a === "disputed" ? <ReportProblem key={a} orderId={orderId} /> : (
           <button key={a} disabled={pending}
             onClick={() => {
               if (DANGER.includes(a) && !confirm(`${ACTION_LABEL[a] ?? a}? This can't be undone.`)) return;

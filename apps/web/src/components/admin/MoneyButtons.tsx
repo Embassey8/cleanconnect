@@ -20,18 +20,40 @@ export function PayoutButtons({ payoutId }: { payoutId: string }) {
   );
 }
 
-export function DisputeButtons({ orderId }: { orderId: string }) {
+export function DisputeButtons({ orderId, total, commission = 0 }: { orderId: string; total: number; commission?: number }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string>();
-  const run = (o: "release" | "refund") => {
-    if (!confirm(o === "release" ? "Release the money to the provider?" : "Refund the customer?")) return;
-    start(async () => setError((await resolveDispute(orderId, o)).error));
-  };
+  const [choice, setChoice] = useState<"release" | "refund" | null>(null);
+  const confirm = (o: "release" | "refund") => start(async () => {
+    const r = await resolveDispute(orderId, o);
+    setError(r.error);
+    if (!r.error) setChoice(null);
+  });
+  const fmt = (n: number) => `₦${n.toLocaleString("en-NG")}`;
+  if (choice) {
+    const release = choice === "release";
+    return (
+      <div className="space-y-2 rounded-input border border-border bg-bg p-3" role="group" aria-label="Confirm decision">
+        <p className="text-sm font-semibold">
+          {release
+            ? `Pay the provider? They receive ${commission > 0 ? fmt(total - commission) : `${fmt(total)} minus commission`} and the order is marked completed.`
+            : `Refund ${fmt(total)} to the customer? The order is marked cancelled.`} This can&apos;t be undone.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button disabled={pending} onClick={() => confirm(choice)} className={`${base} ${release ? "bg-primary text-white hover:bg-primary-hover" : "bg-danger text-white"}`}>
+            {pending ? "Working…" : release ? "Yes, pay provider" : "Yes, refund customer"}
+          </button>
+          <button disabled={pending} onClick={() => setChoice(null)} className={`${base} border border-border bg-surface`}>Back</button>
+        </div>
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      </div>
+    );
+  }
   return (
     <div className="space-y-1">
-      <div className="flex gap-2">
-        <button disabled={pending} onClick={() => run("release")} className={`${base} bg-primary text-white hover:bg-primary-hover`}>Pay provider</button>
-        <button disabled={pending} onClick={() => run("refund")} className={`${base} border border-border bg-surface text-danger`}>Refund customer</button>
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => setChoice("release")} className={`${base} bg-primary text-white hover:bg-primary-hover`}>Pay provider</button>
+        <button onClick={() => setChoice("refund")} className={`${base} border border-border bg-surface text-danger`}>Refund customer</button>
       </div>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     </div>
