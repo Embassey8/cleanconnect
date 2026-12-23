@@ -42,18 +42,20 @@ export function OfferButtons({ orderId }: { orderId: string }) {
   );
 }
 
-export function ApplicationButtons({ id, next, nextLabel }: { id: string; next: string | null; nextLabel: string }) {
+export function ApplicationButtons({ id, next, nextLabel, final }: { id: string; next: string | null; nextLabel: string; final?: boolean }) {
   const [pending, start] = useTransition();
   const [rejecting, setRejecting] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
   const run = (stage: string, r?: string) => start(async () => setError((await advanceApplication(id, stage, r)).error));
   return (
     <div className="space-y-2">
       <div className="flex gap-2">
-        {next && <button disabled={pending} onClick={() => run(next)} className={primary}>{nextLabel}</button>}
-        <button disabled={pending} onClick={() => setRejecting((v) => !v)} className={ghost}>Reject</button>
+        {next && <button disabled={pending} onClick={() => (final && !confirming ? (setConfirming(true), setRejecting(false)) : run(next))} className={primary}>{confirming ? "Yes, confirm" : nextLabel}</button>}
+        <button disabled={pending} onClick={() => { setRejecting((v) => !v); setConfirming(false); }} className={ghost}>Reject</button>
       </div>
+      {confirming && <p role="alert" className="rounded-input bg-warning-bg px-3 py-2 text-sm font-semibold text-warning">This is the final step and can&apos;t be undone here. {nextLabel}?</p>}
       {rejecting && (
         <div className="flex gap-2">
           <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason" aria-label="Reason"
