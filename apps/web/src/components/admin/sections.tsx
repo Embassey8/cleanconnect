@@ -484,7 +484,7 @@ export async function ChatPanel() {
         {!t ? <p className="m-auto text-sm text-muted">Support conversations appear here as tickets come in.</p> : (msgs ?? []).map((m) => {
           const theirs = m.sender_id === t.created_by;
           return (
-            <div key={m.id} className={`max-w-[80%] px-3 py-2.5 text-sm leading-normal ${m.internal ? "self-end rounded-xl border border-warning bg-warning-bg" : theirs ? "self-start rounded-[12px_12px_12px_4px] border border-border bg-surface" : "self-end rounded-[12px_12px_4px_12px] bg-ink text-white"}`}>
+            <div key={m.id} className={`max-w-[80%] whitespace-pre-line px-3 py-2.5 text-sm leading-normal ${m.internal ? "self-end rounded-xl border border-warning bg-warning-bg" : theirs ? "self-start rounded-[12px_12px_12px_4px] border border-border bg-surface" : "self-end rounded-[12px_12px_4px_12px] bg-ink text-white"}`}>
               {m.internal && <span className="mb-0.5 block text-[11px] font-bold">Internal note</span>}{m.body}
             </div>
           );
