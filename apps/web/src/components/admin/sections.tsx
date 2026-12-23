@@ -226,71 +226,81 @@ export async function MoneySection({ month }: { month: string }) {
 }
 
 /* ---------- Provider approvals ---------- */
-const V_KIND: Record<string, string> = { cac: "CAC", nin: "NIN", bvn: "BVN", selfie: "Face match" };
 const V_STYLE: Record<string, { text: string; cls: string }> = {
   verified: { text: "✓ matched", cls: "bg-primary-tint text-primary" }, pending: { text: "pending", cls: "bg-warning-bg text-warning" },
   mismatch: { text: "name mismatch", cls: "bg-danger-bg text-danger" }, failed: { text: "failed", cls: "bg-danger-bg text-danger" },
 };
 
+const V_LABEL: Record<string, string> = { cac: "CAC registration", nin: "NIN", bvn: "BVN", selfie: "Face match" };
+const V_ICON: Record<string, { mark: string; cls: string }> = {
+  verified: { mark: "✓", cls: "bg-primary-tint text-primary" }, pending: { mark: "…", cls: "bg-warning-bg text-warning" },
+  mismatch: { mark: "!", cls: "bg-danger-bg text-danger" }, failed: { mark: "×", cls: "bg-danger-bg text-danger" },
+};
+
 export async function ApprovalsSection({ type = "all", limit, basePath }: { type?: string; limit?: number; basePath?: string }) {
   const supabase = await createClient();
-  let q = supabase.from("providers")
-    .select("id, display_name, type, service, plan, created_at, verifications(kind, status, provider_ref, document_path, registered_name)").eq("status", "pending").order("created_at");
-  if (type === "business" || type === "individual") q = q.eq("type", type);
-  const { data, error } = await q;
-  const all = data ?? [];
+  const { data, error } = await supabase.from("providers")
+    .select("id, display_name, type, service, plan, areas, created_at, verifications(kind, status, provider_ref, document_path, registered_name)").eq("status", "pending").order("created_at");
+  const every = data ?? [];
+  const counts = { all: every.length, business: every.filter((p) => p.type === "business").length, individual: every.filter((p) => p.type === "individual").length };
+  const all = type === "business" || type === "individual" ? every.filter((p) => p.type === type) : every;
   const rows = limit ? all.slice(0, limit) : all;
   // Short-lived links to the CAC certificates of shops still waiting on that check (service-role, admin pages only).
   const docs = new Map<string, string | null>();
   await Promise.all(rows.flatMap((p) => ((p.verifications ?? []) as { kind: string; status: string; document_path: string | null }[])
     .filter((v) => v.kind === "cac" && v.status !== "verified" && v.document_path)
     .map(async (v) => { docs.set(p.id, await signedDocumentUrl(v.document_path!)); })));
-  const tab = (t: string, label: string) => (
-    <Link key={t} href={`${basePath ?? "/admin/approvals"}${t === "all" ? "" : `?type=${t}`}`}
-      className={`flex min-h-11 items-center rounded-lg border px-3 text-[13px] ${type === t ? "border-primary bg-primary-tint font-semibold text-primary" : "border-border bg-surface"}`}>{label}</Link>
+  const tab = (t: "all" | "business" | "individual", label: string) => (
+    <Link key={t} role="tab" aria-selected={type === t} href={`${basePath ?? "/admin/approvals"}${t === "all" ? "" : `?type=${t}`}`}
+      className={`flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] ${type === t ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`}>{label} · {counts[t]}</Link>
   );
   return (
-    <section id="approvals" aria-labelledby="appr-h" className={`${card} gap-3.5`}>
+    <section id="approvals" aria-labelledby="appr-h" className={`${card} gap-4`}>
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <h2 id="appr-h" className={h2}>Approve service providers <span className={sub}>· {all.length} pending</span></h2>
-        {basePath !== "/admin/overview" && <div className="flex flex-wrap gap-1.5">{tab("all", "All")}{tab("business", "Shops (CAC)")}{tab("individual", "Individuals (NIN/BVN)")}</div>}
+        <h2 id="appr-h" className={h2}>Approve service providers <span className={sub}>· {every.length} pending</span></h2>
+        {basePath !== "/admin/overview" && <div role="tablist" aria-label="Provider type" className="chip-row">{tab("all", "All")}{tab("business", "Shops (CAC)")}{tab("individual", "Individuals (NIN/BVN)")}</div>}
       </div>
       {error && <p role="alert" className="text-sm text-danger">Could not load: {error.message}</p>}
-      {rows.length === 0 ? <p className="text-sm text-muted">No providers are waiting for approval.</p> : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] border-collapse text-sm">
-            <thead><tr className="text-left text-[13px] text-muted">
-              {["Provider", "Type", "Service", "Verification", "Plan", "Submitted", "Action"].map((h, i) => <th key={h} className={`border-b border-border px-2 py-2.5 font-semibold ${i === 6 ? "text-right" : ""}`}>{h}</th>)}
-            </tr></thead>
-            <tbody>
-              {rows.map((p) => (
-                <tr key={p.id} className="border-b border-bg-admin last:border-0">
-                  <td className="px-2 py-3 font-semibold">{p.display_name}</td>
-                  <td className="px-2 py-3">{p.type === "business" ? "Shop" : "Individual"}</td>
-                  <td className="px-2 py-3 capitalize">{p.service === "cleaning" ? "House cleaning" : p.service}</td>
-                  <td className="px-2 py-3">
-                    <span className="flex flex-wrap gap-1">
-                      {((p.verifications ?? []) as { kind: string; status: string }[]).map((v) => {
-                        const s = V_STYLE[v.status] ?? V_STYLE.pending;
-                        return <span key={v.kind} className={`${chip} ${s.cls}`}>{V_KIND[v.kind] ?? v.kind} {s.text}</span>;
-                      })}
-                    </span>
-                    {(() => {
-                      const cac = ((p.verifications ?? []) as { kind: string; status: string; provider_ref: string | null; document_path: string | null; registered_name: string | null }[]).find((v) => v.kind === "cac");
-                      return cac ? (
-                        <CacCheck providerId={p.id} name={p.display_name} registeredName={cac.registered_name} last4={cac.provider_ref}
-                          status={cac.status} documentUrl={docs.get(p.id) ?? null} hasDocument={!!cac.document_path} />
-                      ) : null;
-                    })()}
-                  </td>
-                  <td className="px-2 py-3">{p.plan === "vip" ? <span className={`${chip} bg-vip-bg font-extrabold text-vip`}>VIP</span> : "Standard"}</td>
-                  <td className="px-2 py-3 text-muted">{timeAgo(p.created_at)}</td>
-                  <td className="px-2 py-3"><div className="flex justify-end"><ReviewButtons providerId={p.id} /></div></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {rows.length === 0 ? <p className="rounded-xl bg-bg p-5 text-sm text-muted">{every.length === 0 ? "No providers are waiting for approval." : "Nobody in this group is waiting."}</p> : (
+        <ul className="stagger grid gap-4 xl:grid-cols-2">
+          {rows.map((p) => {
+            const vs = (p.verifications ?? []) as { kind: string; status: string; provider_ref: string | null; document_path: string | null; registered_name: string | null }[];
+            const ok = vs.filter((v) => v.status === "verified").length;
+            const bad = vs.some((v) => v.status === "mismatch" || v.status === "failed");
+            const cac = vs.find((v) => v.kind === "cac");
+            const areas = (p.areas as string[] | null) ?? [];
+            return (
+              <li key={p.id} className={`flex flex-col gap-4 rounded-2xl border bg-surface p-5 ${bad ? "border-danger" : "border-border"}`}>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="flex flex-wrap items-center gap-2 text-lg font-extrabold">{p.display_name}{p.plan === "vip" && <span className="rounded-md bg-vip-bg px-2 py-0.5 text-[11px] font-extrabold text-vip">VIP</span>}</h3>
+                    <p className="text-sm text-text-2">{p.type === "business" ? "Shop" : "Individual"} · <span className="capitalize">{p.service === "cleaning" ? "House cleaning" : p.service}</span>{areas.length > 0 && ` · ${areas.join(", ")}`}</p>
+                  </div>
+                  <span className="text-xs text-muted">Submitted {timeAgo(p.created_at)}</span>
+                </div>
+                <div>
+                  <p className="mb-2 flex items-center justify-between text-[13px] font-semibold"><span>Identity checks</span><span className={ok === vs.length && vs.length > 0 ? "text-primary" : "text-warning"}>{ok} of {vs.length} verified</span></p>
+                  <ul className="flex flex-col gap-1.5">
+                    {vs.length === 0 && <li className="text-sm text-danger">No checks were started for this provider.</li>}
+                    {vs.map((v) => {
+                      const i = V_ICON[v.status] ?? V_ICON.pending; const st = V_STYLE[v.status] ?? V_STYLE.pending;
+                      return (
+                        <li key={v.kind} className="flex items-center gap-3 text-sm">
+                          <span aria-hidden="true" className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${i.cls}`}>{i.mark}</span>
+                          <span className="font-semibold">{V_LABEL[v.kind] ?? v.kind}</span>
+                          <span className="ml-auto text-xs text-muted">{st.text.replace("✓ ", "")}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {cac && <CacCheck providerId={p.id} name={p.display_name} registeredName={cac.registered_name} last4={cac.provider_ref}
+                    status={cac.status} documentUrl={docs.get(p.id) ?? null} hasDocument={!!cac.document_path} />}
+                </div>
+                <div className="border-t border-bg-admin pt-4"><ReviewButtons providerId={p.id} unverified={Math.max(vs.length - ok, vs.length === 0 ? 1 : 0)} /></div>
+              </li>
+            );
+          })}
+        </ul>
       )}
       {limit && all.length > limit && <Link href="/admin/approvals" className="text-sm font-semibold text-primary">View all {all.length} →</Link>}
     </section>

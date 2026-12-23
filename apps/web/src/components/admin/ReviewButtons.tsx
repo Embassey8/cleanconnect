@@ -3,9 +3,10 @@
 import { useState, useTransition } from "react";
 import { reviewProvider } from "@/app/admin/approvals/actions";
 
-export function ReviewButtons({ providerId }: { providerId: string }) {
+export function ReviewButtons({ providerId, unverified = 0 }: { providerId: string; unverified?: number }) {
   const [pending, start] = useTransition();
   const [rejecting, setRejecting] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
 
@@ -18,11 +19,16 @@ export function ReviewButtons({ providerId }: { providerId: string }) {
   return (
     <div className="space-y-2">
       <div className="flex gap-2">
-        <button disabled={pending} onClick={() => run(true)}
-          className="min-h-11 rounded-input bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60">Approve</button>
-        <button disabled={pending} onClick={() => setRejecting((v) => !v)}
+        <button disabled={pending} onClick={() => (unverified > 0 && !confirming ? (setConfirming(true), setRejecting(false)) : run(true))}
+          className="min-h-11 rounded-input bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60">{confirming ? "Yes, approve" : "Approve"}</button>
+        <button disabled={pending} onClick={() => { setRejecting((v) => !v); setConfirming(false); }}
           className="min-h-11 rounded-input border border-border bg-surface px-4 text-sm font-bold text-danger">Reject</button>
       </div>
+      {confirming && (
+        <p role="alert" className="rounded-input bg-warning-bg px-3 py-2 text-sm font-semibold text-warning">
+          {unverified} identity check{unverified === 1 ? " isn't" : "s aren't"} verified yet. Customers will see this provider as soon as you approve. Approve anyway?
+        </p>
+      )}
       {rejecting && (
         <div className="flex gap-2">
           <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (shown to the provider)"
