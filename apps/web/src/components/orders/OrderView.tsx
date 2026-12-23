@@ -56,7 +56,7 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
       {steps.includes(status) && (
         <div aria-label={`Progress: ${STATUS_LABEL[status]}`}>
           <div className="h-2 overflow-hidden rounded-full bg-bg-admin">
-            <div className="h-full bg-primary" style={{ width: `${Math.round(progressFraction(service, status) * 100)}%` }} />
+            <div className="bar-fill h-full bg-primary" style={{ width: `${Math.round(progressFraction(service, status) * 100)}%` }} />
           </div>
           <ol className="mt-2 flex justify-between text-[11px] text-muted">
             {steps.map((s) => <li key={s} className={s === status ? "font-bold text-primary" : ""}>{STATUS_LABEL[s].split(" ")[0]}</li>)}

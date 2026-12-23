@@ -115,13 +115,13 @@ export function MarketplaceBrowser({ rows, initialQuery }: { rows: ListingRow[];
           {view.items.length === 0 ? <p className="rounded-card bg-surface p-6 text-muted">No providers match. Try widening your filters.</p> : (
             <ul className="space-y-4">
               {view.items.map((r, i) => (
-                <li key={r.id} className={`lift flex flex-wrap items-center gap-4 rounded-[18px] border bg-surface p-5 ${r.plan === "vip" ? "border-vip-border" : "border-border"}`}>
+                <li key={r.id} className={`lift reveal flex flex-wrap items-center gap-4 rounded-[18px] border bg-surface p-5 ${r.plan === "vip" ? "border-vip-border" : "border-border"}`}>
                   <span className={`flex size-14 shrink-0 items-center justify-center rounded-full text-lg font-extrabold ${TINTS[i % TINTS.length]}`}>{r.display_name.slice(0, 1).toUpperCase()}</span>
                   <div className="flex min-w-[220px] flex-1 flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-lg font-bold"><Link href={`/p/${r.slug}`} className="hover:text-primary">{r.display_name}</Link></h3>
                       {r.plan === "vip"
-                        ? <span className="rounded-md bg-vip-bg px-2 py-1 text-[11px] font-extrabold tracking-wide text-vip">VIP · SPONSORED</span>
+                        ? <span className="vip-shine rounded-md px-2 py-1 text-[11px] font-extrabold tracking-wide text-vip">VIP · SPONSORED</span>
                         : r.checks.length > 0 && <span className="rounded-md bg-primary-tint px-2 py-1 text-[11px] font-bold text-primary">✓ Verified</span>}
                     </div>
                     <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-2">

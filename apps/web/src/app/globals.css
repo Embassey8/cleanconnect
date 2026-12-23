@@ -139,6 +139,83 @@ a[class*="bg-ink"]:hover, button[class*="bg-ink"]:hover:not(:disabled) { backgro
 .skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / .6), transparent); animation: shimmer 1.4s infinite; }
 
 /* Entrance. */
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
 .rise { animation: rise .5s ease both; }
 .rise-2 { animation-delay: .08s; } .rise-3 { animation-delay: .16s; }
+
+/* ───────── Motion ─────────
+   Everything below uses opacity/translate/transform only (compositor-friendly) and respects reduced motion. */
+
+/* Scroll-reveal with zero JavaScript: elements ease in as they enter the viewport. Browsers without
+   scroll-driven animations simply show the content. */
+@keyframes reveal-in { from { opacity: 0; translate: 0 28px; scale: .985; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal { animation: reveal-in linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  }
+}
+
+/* Staggered entrance for lists on first paint. */
+.stagger > * { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+.stagger > *:nth-child(1) { animation-delay: .04s; } .stagger > *:nth-child(2) { animation-delay: .1s; }
+.stagger > *:nth-child(3) { animation-delay: .16s; } .stagger > *:nth-child(4) { animation-delay: .22s; }
+.stagger > *:nth-child(5) { animation-delay: .28s; } .stagger > *:nth-child(6) { animation-delay: .34s; }
+.stagger > *:nth-child(n+7) { animation-delay: .4s; }
+
+/* Page-to-page transition (app/template.tsx remounts on navigation). */
+@keyframes page-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+.page-in { animation: page-in .32s cubic-bezier(.2,.7,.2,1) both; }
+
+/* Progress and rating bars fill from the left. */
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.bar-fill { transform-origin: left center; animation: grow-x .9s cubic-bezier(.2,.7,.2,1) .15s both; }
+
+/* Icon tiles inside lifting cards react to hover. */
+.lift svg { transition: transform .25s cubic-bezier(.3,1.5,.5,1); }
+.lift:hover svg { transform: scale(1.1) rotate(-4deg); }
+
+/* Arrows in "See more →" links nudge forward. */
+.nudge { display: inline-block; transition: transform .2s; }
+a:hover > .nudge, a:focus-visible > .nudge, a:hover .nudge { transform: translateX(4px); }
+
+/* Logo sparkle twinkles on hover. */
+@keyframes twinkle { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.18) rotate(18deg); } }
+a:hover > span > svg[data-logo], a:hover svg[data-logo] { animation: twinkle .7s ease-in-out; }
+
+/* VIP badge: a slow gold sweep. */
+@keyframes sweep { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.vip-shine { background-image: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .75) 50%, transparent 65%); background-size: 200% 100%; background-repeat: no-repeat; animation: sweep 3.6s linear infinite; background-color: var(--color-vip-bg); }
+
+/* Hero: drifting light and floating bubbles. */
+@keyframes drift { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(24px,-18px,0); } }
+@keyframes float-up { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: .55; } 100% { transform: translateY(-420px) scale(1.1); opacity: 0; } }
+.hero-glow { position: absolute; border-radius: 9999px; filter: blur(60px); pointer-events: none; animation: drift 14s ease-in-out infinite; }
+.bubble { position: absolute; bottom: -20px; border-radius: 9999px; border: 1.5px solid rgb(255 255 255 / .35); background: radial-gradient(circle at 30% 30%, rgb(255 255 255 / .35), rgb(255 255 255 / .05)); pointer-events: none; animation: float-up 9s ease-in infinite; }
+.bubble:nth-of-type(1) { left: 8%;  width: 22px; height: 22px; animation-duration: 8s;  animation-delay: 0s; }
+.bubble:nth-of-type(2) { left: 22%; width: 12px; height: 12px; animation-duration: 11s; animation-delay: 2s; }
+.bubble:nth-of-type(3) { left: 58%; width: 30px; height: 30px; animation-duration: 10s; animation-delay: 1s; }
+.bubble:nth-of-type(4) { left: 74%; width: 16px; height: 16px; animation-duration: 9s;  animation-delay: 4s; }
+.bubble:nth-of-type(5) { left: 90%; width: 26px; height: 26px; animation-duration: 12s; animation-delay: 3s; }
+.bubble:nth-of-type(6) { left: 40%; width: 10px; height: 10px; animation-duration: 7s;  animation-delay: 5s; }
+
+/* Search button: shine sweep on hover. */
+.shine { position: relative; overflow: hidden; }
+.shine::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%) skewX(-20deg); background: linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent); transition: transform .6s; }
+.shine:hover::after { transform: translateX(120%) skewX(-20deg); }
+
+/* Mobile menu and disclosure panels. */
+@keyframes menu-in { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: 0 0; } }
+.menu-pop { animation: menu-in .22s cubic-bezier(.2,.7,.2,1) both; }
+details[open] > :not(summary) { animation: rise .25s ease both; }
+
+/* Inputs: soft focus transition. */
+input, textarea, select { transition: border-color .15s, box-shadow .2s, background-color .15s; }
+
+/* Pop for toggles such as save/heart; add the class when the state flips. */
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.pop { animation: pop .35s cubic-bezier(.3,1.6,.5,1); }
+
+/* Buttons that are waiting on the server. */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { display: inline-block; width: 1em; height: 1em; border-radius: 9999px; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+button[aria-busy="true"] { opacity: .8; cursor: progress; }

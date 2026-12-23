@@ -94,7 +94,7 @@ export async function Reviews({ providerId, slug, withPhotos }: { providerId: st
                 {sum.distribution.map((d) => (
                   <li key={d.stars} className="flex items-center gap-2">
                     <span className="w-6">{d.stars}★</span>
-                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-bg-admin"><span className="block h-full bg-accent" style={{ width: `${d.percent}%` }} /></span>
+                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-bg-admin"><span className="bar-fill block h-full bg-accent" style={{ width: `${d.percent}%` }} /></span>
                     <span className="w-6 text-right text-muted">{d.count}</span>
                   </li>
                 ))}

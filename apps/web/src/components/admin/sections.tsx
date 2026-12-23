@@ -354,7 +354,7 @@ export async function LocationsSection() {
               {rows.length === 0 && <tr><td colSpan={3} className="p-3 text-muted">No approved providers yet.</td></tr>}
               {rows.map(([area, n]) => (
                 <tr key={area}><td className="border-b border-bg-admin p-2.5 font-semibold">{area}</td><td className="border-b border-bg-admin p-2.5">{n}</td>
-                  <td className="border-b border-bg-admin p-2.5"><span className="block h-2 w-full rounded-full bg-bg-admin"><span className="block h-2 rounded-full bg-primary" style={{ width: `${Math.round((n / total) * 100)}%` }} /></span></td></tr>
+                  <td className="border-b border-bg-admin p-2.5"><span className="block h-2 w-full rounded-full bg-bg-admin"><span className="bar-fill block h-2 rounded-full bg-primary" style={{ width: `${Math.round((n / total) * 100)}%` }} /></span></td></tr>
               ))}
             </tbody>
           </table>
