@@ -25,6 +25,8 @@ async function Inner({ params }: { params: PageProps<"/admin/support/[id]">["par
     supabase.from("ticket_messages").select("id, sender_id, body, internal, created_at").eq("ticket_id", id).order("id"),
     t.order_id ? supabase.from("orders").select("id, service, status, total, escrow_status").eq("id", t.order_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const { data: others } = await supabase.from("support_tickets").select("id, subject, status, created_at")
+    .eq("created_by", t.created_by).neq("id", id).order("created_at", { ascending: false }).limit(5);
   const senderIds = [...new Set((msgs ?? []).map((m) => m.sender_id))];
   const { data: senders } = senderIds.length ? await supabase.from("users").select("id, name, role").in("id", senderIds) : { data: [] };
   const who = new Map((senders ?? []).map((u) => [u.id, u]));
@@ -89,6 +91,19 @@ async function Inner({ params }: { params: PageProps<"/admin/support/[id]">["par
             {by?.email && <p className="mt-2 break-all text-sm text-text-2">{by.email}</p>}
             {by?.phone && <p className="text-sm text-text-2">{by.phone}</p>}
           </section>
+
+          {(others ?? []).length > 0 && (
+            <section className={card} aria-labelledby="oth-h">
+              <h3 id="oth-h" className="mb-2 font-extrabold">Other tickets from {by?.name?.split(" ")[0] || "this person"}</h3>
+              <ul className="flex flex-col text-sm">
+                {(others ?? []).map((o) => { const os2 = STATUS_PILL[o.status] ?? STATUS_PILL.open; return (
+                  <li key={o.id} className="border-b border-bg-admin last:border-0"><Link href={`/admin/support/${o.id}`} className="tap flex flex-col gap-1 py-2.5 hover:text-primary">
+                    <span className="font-semibold">{o.subject}</span><span className="flex items-center gap-2 text-xs"><span className={`rounded-full px-2 py-0.5 font-bold ${os2.cls}`}>{os2.text}</span><span className="text-muted">{timeAgo(o.created_at)}</span></span>
+                  </Link></li>
+                ); })}
+              </ul>
+            </section>
+          )}
 
           {order && os && es && (
             <section className={card} aria-labelledby="ord-h">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TICKET_PRIORITY_ORDER, orderRef, type OrderService } from "@cleanconnect/shared";
 import { createClient } from "@/lib/supabase/server";
+import { connection } from "next/server";
 import { timeAgo } from "@/lib/time";
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
@@ -21,20 +22,30 @@ interface Row {
 
 const TABS = [{ id: "open", label: "Open" }, { id: "pending", label: "Waiting on customer" }, { id: "resolved", label: "Resolved" }] as const;
 
-export async function TicketList({ status, mine, me }: { status: string | undefined; mine: boolean; me: string }) {
+const clock = () => Date.now();
+
+export async function TicketList({ status, mine, me, q: qRaw }: { status: string | undefined; mine: boolean; me: string; q?: string }) {
+  await connection(); // ticket ages read the clock
+  const q = (qRaw ?? "").trim().toLowerCase().slice(0, 60);
   const tab = TABS.find((t) => t.id === status)?.id ?? "open";
   const supabase = await createClient();
   const { data } = await supabase.from("support_tickets")
     .select("id, subject, status, priority, category, updated_at, created_at, assignee_id, orders(id, service), creator:users!support_tickets_created_by_fkey(name, role), assignee:users!support_tickets_assignee_id_fkey(name)")
     .order("updated_at", { ascending: false }).limit(300);
   const all = (data ?? []) as unknown as Row[];
-  const scoped = mine ? all.filter((t) => t.assignee_id === me) : all;
+  const hay = (t: Row) => [t.subject, t.category, one(t.creator)?.name ?? "", one(t.orders) ? orderRef(one(t.orders)!.service, one(t.orders)!.id) : ""].join(" ").toLowerCase();
+  const scoped = all.filter((t) => (!mine || t.assignee_id === me) && (!q || hay(t).includes(q)));
   const count = (s: string) => scoped.filter((t) => t.status === s).length;
   const rows = scoped.filter((t) => t.status === tab)
     .sort((a, b) => tab === "resolved" ? 0 : (TICKET_PRIORITY_ORDER[a.priority as keyof typeof TICKET_PRIORITY_ORDER] ?? 9) - (TICKET_PRIORITY_ORDER[b.priority as keyof typeof TICKET_PRIORITY_ORDER] ?? 9));
-  const href = (t: string, m: boolean) => `/admin/support${t === "open" && !m ? "" : `?${[t !== "open" && `st=${t}`, m && "mine=1"].filter(Boolean).join("&")}`}`;
+  const href = (t: string, m: boolean) => { const parts = [t !== "open" && `st=${t}`, m && "mine=1", q && `q=${encodeURIComponent(q)}`].filter(Boolean); return `/admin/support${parts.length ? `?${parts.join("&")}` : ""}`; };
   const chip = (on: boolean) => `flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] ${on ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`;
   const urgent = scoped.filter((t) => t.status === "open" && t.priority === "high").length;
+  const openOnes = scoped.filter((t) => t.status === "open");
+  const unassigned = openOnes.filter((t) => !t.assignee_id).length;
+  const oldest = openOnes.reduce<Row | null>((a, t) => (!a || t.created_at < a.created_at ? t : a), null);
+  const oldestDays = oldest ? Math.floor((clock() - new Date(oldest.created_at).getTime()) / 86_400_000) : 0;
+  const tile = "flex flex-col rounded-xl bg-bg px-3.5 py-2.5";
 
   return (
     <section id="support" aria-labelledby="sup-h" className="flex min-w-0 flex-[3_1_460px] flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-[22px]">
@@ -42,6 +53,16 @@ export async function TicketList({ status, mine, me }: { status: string | undefi
         <h2 id="sup-h" className="text-lg font-bold">Support &amp; help tickets</h2>
         {urgent > 0 && <span className="rounded-full bg-danger-bg px-3 py-1 text-xs font-bold text-danger">{urgent} high priority</span>}
       </div>
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className={tile}><span className="num text-xl font-extrabold">{openOnes.length}</span><span className="text-xs text-muted">Open now</span></div>
+        <div className={tile}><span className={`num text-xl font-extrabold ${unassigned ? "text-warning" : ""}`}>{unassigned}</span><span className="text-xs text-muted">Unassigned</span></div>
+        <div className={tile}><span className={`num text-xl font-extrabold ${oldestDays >= 3 ? "text-danger" : ""}`}>{oldest ? (oldestDays === 0 ? "Today" : `${oldestDays}d`) : "—"}</span><span className="text-xs text-muted">Oldest open</span></div>
+      </div>
+      <form action="/admin/support" role="search" className="flex gap-2">
+        {tab !== "open" && <input type="hidden" name="st" value={tab} />}{mine && <input type="hidden" name="mine" value="1" />}
+        <input name="q" defaultValue={q} type="search" placeholder="Search subject, name, category or order" aria-label="Search tickets" className="min-h-11 min-w-0 flex-1 rounded-input border border-border bg-surface px-3 text-sm" />
+        <button className="min-h-11 rounded-input bg-primary px-4 text-sm font-bold text-white">Search</button>
+      </form>
       <div className="flex flex-col gap-2">
         <div role="tablist" aria-label="Ticket status" className="chip-row">
           {TABS.map((t) => <Link key={t.id} role="tab" aria-selected={tab === t.id} href={href(t.id, mine)} className={chip(tab === t.id)}>{t.label} · {count(t.id)}</Link>)}
