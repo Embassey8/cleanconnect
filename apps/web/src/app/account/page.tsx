@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import {
-  CLEANING_TYPE_LABELS, LEDGER_KIND_LABEL, STATUS_LABEL, SUMMARY_STEPS, formatNaira, orderRef, orderTab, summaryStep, summaryStepOf,
-  type CleaningType, type LedgerKind, type OrderService, type OrderStatus, type OrderTab,
+  CLEANING_TYPE_LABELS, LEDGER_KIND_LABEL, STATUS_LABEL, SUMMARY_STEPS, formatNaira, nextStep, orderRef, orderTab, summaryStep, summaryStepOf,
+  type CleaningType, type EscrowStatus, type LedgerKind, type OrderService, type OrderStatus, type OrderTab,
 } from "@cleanconnect/shared";
 import { PublicShell } from "@/components/shell/PublicShell";
 import { createClient } from "@/lib/supabase/server";
@@ -70,7 +70,10 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
   const rating = new Map((reviews ?? []).map((r) => [r.order_id, r.rating]));
   const counts = { ongoing: 0, completed: 0, cancelled: 0 } as Record<OrderTab, number>;
   for (const o of rows) counts[orderTab(o.status)]++;
-  const shown = rows.filter((o) => orderTab(o.status) === tab);
+  const nextOf = (o: OrderRow) => nextStep(o.service, o.status, o.escrow_status as EscrowStatus);
+  // Orders waiting on the customer come first; otherwise newest first (rows are already newest first).
+  const shown = rows.filter((o) => orderTab(o.status) === tab).sort((a, b) => Number(!!nextOf(b)?.action) - Number(!!nextOf(a)?.action));
+  const needYou = shown.filter((o) => nextOf(o)?.action).length;
   const completed = rows.filter((o) => o.status === "completed");
   const initials = (profile?.name || profile?.email || "?").split(/[\s@]+/).filter(Boolean).slice(0, 2).map((s: string) => s[0].toUpperCase()).join("");
   const prov = (o: OrderRow) => (Array.isArray(o.providers) ? o.providers[0] : o.providers);
@@ -137,7 +140,10 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
 
       <section aria-label="Orders" className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-[30px] font-extrabold tracking-tight">My orders</h1>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-[30px] font-extrabold tracking-tight">My orders</h1>
+            {tab === "ongoing" && needYou > 0 && <span className="rounded-full bg-warning-bg px-3 py-1 text-xs font-bold text-warning">{needYou} need{needYou === 1 ? "s" : ""} you</span>}
+          </div>
           <div role="tablist" aria-label="Order status" className="flex max-w-full gap-1.5 overflow-x-auto rounded-xl border border-border bg-surface p-1">
             {tabLink("ongoing", "Ongoing", counts.ongoing)}{tabLink("completed", "Completed", counts.completed)}{tabLink("cancelled", "Cancelled", counts.cancelled)}
           </div>
@@ -152,9 +158,10 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
           const labels = SUMMARY_STEPS[o.service];
           const when = (i: number) => (events ?? []).find((e) => e.order_id === o.id && summaryStepOf(o.service, e.status as OrderStatus) === i)?.created_at;
           const p = prov(o);
+          const next = nextOf(o);
           const qty = o.service === "cleaning" ? qtyOf(o.id, ["area"]) : o.service === "laundry" ? qtyOf(o.id, ["laundry"]) : 0;
           return (
-            <article key={o.id} className="flex flex-col gap-5 rounded-[18px] border border-border bg-surface p-6">
+            <article key={o.id} className={`reveal flex flex-col gap-5 rounded-[18px] border bg-surface p-4 sm:p-6 ${next?.action ? "border-warning shadow-[0_10px_30px_-22px_rgb(224_155_40/.8)]" : "border-border"}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3.5">
                   <span className={`flex size-[52px] shrink-0 items-center justify-center rounded-[14px] ${st.bg}`}>
@@ -182,11 +189,20 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
                   })}
                 </ol>
               )}
+              {next && (
+                <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 ${next.action ? "bg-warning-bg" : "bg-bg"}`}>
+                  <p className="flex min-w-0 flex-1 basis-60 items-start gap-2.5 text-sm">
+                    <span aria-hidden="true" className={`mt-1.5 size-2 shrink-0 rounded-full ${next.action ? "animate-pulse bg-warning" : "bg-primary"}`} />
+                    <span><span className="sr-only">{next.action ? "Action needed: " : "Next: "}</span>{next.text}</span>
+                  </p>
+                  {next.action && <Link href={`/account/orders/${o.id}`} className="tap flex min-h-11 items-center rounded-input bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover">{next.actionLabel}</Link>}
+                </div>
+              )}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-bg-admin pt-4">
                 <span className="text-[15px]">
                   <span className="text-muted">{o.escrow_status === "unpaid" ? "Total:" : o.escrow_status === "refunded" ? "Refunded:" : "Paid from wallet:"}</span> <strong>{formatNaira(o.total)}</strong>{" "}
                   {o.escrow_status === "held" && <span className="text-[13px] text-muted">(held until you confirm)</span>}
-                  {o.escrow_status === "unpaid" && !["cancelled", "declined", "expired"].includes(o.status) && <Link href={`/account/orders/${o.id}`} className="ml-1 text-[13px] font-semibold text-primary">Pay now</Link>}
+                 
                 </span>
                 <div className="flex flex-wrap gap-2">
                   <Link href={`/account/orders/${o.id}`} className="flex min-h-11 items-center rounded-input border border-border px-4 text-sm font-semibold">View details</Link>
