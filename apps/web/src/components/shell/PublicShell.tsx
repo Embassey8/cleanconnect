@@ -21,7 +21,8 @@ export function Logo() {
 export function PublicShell({ children, bare = false }: { children: React.ReactNode; bare?: boolean }) {
   return (
     <>
-      <header className="relative border-b border-border bg-surface">
+      <a href="#main" className="skip-link">Skip to content</a>
+      <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
         <div className="mx-auto flex max-w-[1240px] items-center gap-x-7 px-4 py-3 md:px-6 md:py-3.5">
           <Logo />
           <div className="hidden flex-1 md:block"><Suspense fallback={null}><NavLinks /></Suspense></div>
@@ -33,15 +34,32 @@ export function PublicShell({ children, bare = false }: { children: React.ReactN
           </div>
         </div>
       </header>
-      {bare ? children : <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-8 md:px-6">{children}</main>}
+      {bare ? <div id="main" className="contents">{children}</div> : <main id="main" className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-8 md:px-6">{children}</main>}
       <footer className="mt-auto border-t border-border bg-surface">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-3 px-6 py-6 text-sm text-muted">
-          <span>© CleanConnect</span>
-          <span className="flex flex-wrap gap-5">
-            <Link href="/support">Help &amp; support</Link><Link href="/providers/join">For providers</Link>
-            <Link href="/apply?kind=partner">Car wash partners</Link>
-          </span>
+        <div className="mx-auto grid max-w-[1240px] gap-8 px-6 py-10 text-sm text-muted md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div className="flex flex-col gap-3">
+            <Logo />
+            <p className="max-w-xs leading-relaxed">Verified cleaners, laundry shops and car wash partners across Nigeria. Pay from your wallet, track every order.</p>
+          </div>
+          <nav aria-label="Book" className="flex flex-col gap-2.5">
+            <span className="text-xs font-bold uppercase tracking-wide text-ink">Book</span>
+            <Link href="/marketplace?service=cleaning" className="hover:text-primary">House cleaning</Link>
+            <Link href="/marketplace?service=laundry" className="hover:text-primary">Laundry</Link>
+            <Link href="/car-wash" className="hover:text-primary">Car wash</Link>
+          </nav>
+          <nav aria-label="Providers" className="flex flex-col gap-2.5">
+            <span className="text-xs font-bold uppercase tracking-wide text-ink">Providers</span>
+            <Link href="/providers/join" className="hover:text-primary">Offer a service</Link>
+            <Link href="/providers/join" className="hover:text-primary">VIP benefits</Link>
+            <Link href="/apply?kind=partner" className="hover:text-primary">Car wash partners</Link>
+          </nav>
+          <nav aria-label="Help" className="flex flex-col gap-2.5">
+            <span className="text-xs font-bold uppercase tracking-wide text-ink">Help</span>
+            <Link href="/support" className="hover:text-primary">Help &amp; support</Link>
+            <Link href="/login" className="hover:text-primary">Sign in</Link>
+          </nav>
         </div>
+        <div className="border-t border-border"><div className="mx-auto max-w-[1240px] px-6 py-4 text-xs text-muted">© CleanConnect</div></div>
       </footer>
     </>
   );

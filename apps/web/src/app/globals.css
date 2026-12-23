@@ -79,3 +79,66 @@ body {
 select {
   padding-inline-end: 2.25rem;
 }
+
+/* ───────── Polish layer ─────────
+   Interaction states, motion and accessibility on top of the spec'd layouts. Nothing here changes
+   layout, copy or colour tokens. */
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+::selection { background: var(--color-primary-tint); color: var(--color-ink); }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-feature-settings: "tnum" 0; }
+
+/* One visible keyboard focus style everywhere (inputs keep their own ring). */
+a:focus-visible, button:focus-visible, summary:focus-visible, [role="button"]:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.on-dark a:focus-visible, .on-dark button:focus-visible { outline-color: #fff; }
+
+/* Buttons and links feel responsive. */
+a, button { transition: background-color .15s, border-color .15s, color .15s, box-shadow .2s, transform .15s; }
+button:not(:disabled):active, a[class*="bg-primary"]:active, a[class*="bg-accent"]:active { transform: translateY(1px) scale(.99); }
+button:disabled { cursor: not-allowed; }
+a[class*="bg-primary"]:not([class*="bg-primary-tint"]):hover, button[class*="bg-primary"]:not([class*="bg-primary-tint"]):hover:not(:disabled) { background-color: var(--color-primary-hover); }
+a[class*="bg-accent"]:hover, button[class*="bg-accent"]:hover:not(:disabled) { filter: brightness(.96); box-shadow: 0 6px 16px -6px rgb(242 169 59 / .7); }
+a[class*="bg-ink"]:hover, button[class*="bg-ink"]:hover:not(:disabled) { background-color: #1b322b; }
+
+/* Cards that link somewhere lift slightly. */
+.lift { transition: transform .2s ease, box-shadow .2s ease, border-color .15s; }
+.lift:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -14px rgb(16 32 27 / .35); border-color: var(--color-primary); }
+
+/* Money and counts line up in columns. */
+.num, [data-num] { font-variant-numeric: tabular-nums; }
+
+/* Skip link for keyboard and screen-reader users. */
+.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--color-ink); color: #fff; padding: .75rem 1rem; border-radius: 10px; font-weight: 700; transition: top .15s; }
+.skip-link:focus { top: 1rem; }
+
+/* Hero backdrop: soft depth on the flat brand green. */
+.hero-bg {
+  background:
+    radial-gradient(900px 420px at 88% -10%, rgb(242 169 59 / .22), transparent 60%),
+    radial-gradient(700px 500px at 0% 110%, rgb(255 255 255 / .09), transparent 60%),
+    var(--color-primary);
+}
+.hero-grid::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(rgb(255 255 255 / .12) 1px, transparent 1px); background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+/* Skeleton shimmer. */
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skeleton { position: relative; overflow: hidden; background: var(--color-border); border-radius: 12px; }
+.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / .6), transparent); animation: shimmer 1.4s infinite; }
+
+/* Entrance. */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .5s ease both; }
+.rise-2 { animation-delay: .08s; } .rise-3 { animation-delay: .16s; }
