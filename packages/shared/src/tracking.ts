@@ -50,3 +50,39 @@ export function nextStep(service: OrderService, status: OrderStatus, escrow: Esc
   const text = TEXT[status];
   return text ? { text } : null;
 }
+
+/** Status names written for the provider, where the customer-facing label would read wrongly ("your approval"). */
+const PROVIDER_LABEL: Partial<Record<OrderStatus, string>> = {
+  requested: "New request",
+  awaiting_price_approval: "Waiting for the customer to approve",
+  awaiting_confirmation: "Waiting for the customer to confirm",
+  delivered: "Delivered, waiting for confirmation",
+};
+export const providerStatusLabel = (status: OrderStatus, customerLabel: string): string => PROVIDER_LABEL[status] ?? customerLabel;
+
+export interface ProviderNext {
+  text: string;
+  /** "waiting" means the ball is in the customer's court; "you" means the provider has to act. */
+  who: "you" | "waiting";
+}
+
+/** What the provider should do next on an order. Null for finished orders. */
+export function providerNextStep(service: OrderService, status: OrderStatus, escrow: EscrowStatus, proposedTotal?: number | null): ProviderNext | null {
+  if (["completed", "cancelled", "declined", "expired", "disputed"].includes(status)) return null;
+  if (status === "requested") {
+    return escrow === "held"
+      ? { who: "you", text: "The customer has paid. Accept or decline this request before the timer runs out." }
+      : { who: "waiting", text: "Waiting for the customer to pay. You can accept once their money is held in escrow." };
+  }
+  if (status === "awaiting_price_approval") {
+    return { who: "waiting", text: proposedTotal ? `The customer is reviewing the new total of ₦${proposedTotal.toLocaleString("en-NG")}.` : "The customer is reviewing the new total." };
+  }
+  if (["awaiting_confirmation", "delivered", "awaiting_signoff"].includes(status)) {
+    return { who: "waiting", text: "Waiting for the customer to confirm. Your payout is released once they do." };
+  }
+  if (service === "laundry" && status === "received") return { who: "you", text: "Count the items and confirm the price, then start cleaning." };
+  if (status === "in_progress") return { who: "you", text: "Mark the job finished when the work is done." };
+  if (["accepted", "upcoming", "pickup_scheduled"].includes(status)) return { who: "you", text: "Accepted. Move it forward when you start." };
+  if (["cleaning", "ironing", "ready", "out_for_delivery"].includes(status)) return { who: "you", text: "Move the order forward as you finish each stage." };
+  return null;
+}

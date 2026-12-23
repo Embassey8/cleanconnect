@@ -4,7 +4,7 @@ import { OrderView } from "@/components/orders/OrderView";
 
 async function Inner({ params }: { params: PageProps<"/partner/orders/[id]">["params"] }) {
   const { id } = await params;
-  return <OrderView id={id} viewer="provider" />;
+  return <OrderView id={id} viewer="provider" back={{ href: "/partner", label: "Jobs" }} />;
 }
 
 export default function PartnerOrderPage(props: PageProps<"/partner/orders/[id]">) {

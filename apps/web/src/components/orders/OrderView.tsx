@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  PROGRESS, STATUS_LABEL, availableActions, canProviderAccept, formatNaira, progressFraction,
+  PROGRESS, STATUS_LABEL, availableActions, canProviderAccept, formatNaira, orderCommission, progressFraction, providerNextStep, providerStatusLabel,
   type EscrowStatus, type OrderService, type OrderStatus,
 } from "@cleanconnect/shared";
 import { createClient } from "@/lib/supabase/server";
@@ -22,11 +22,14 @@ const SHORT: Partial<Record<OrderStatus, string>> = {
   condition_checked: "Checked", washing: "Washing", awaiting_signoff: "Sign-off",
 };
 
-export async function OrderView({ id, viewer }: { id: string; viewer: "customer" | "provider" }) {
+const BACK = { customer: { href: "/account", label: "My orders" }, provider: { href: "/provider", label: "Orders" } } as const;
+
+export async function OrderView({ id, viewer, back }: { id: string; viewer: "customer" | "provider"; back?: { href: string; label: string } }) {
+  const backTo = back ?? BACK[viewer];
   const supabase = await createClient();
   const { data: o } = await supabase
     .from("orders")
-    .select("id, service, status, total, subtotal, surcharge, extras_total, discount, delivery_fee, scheduled_at, is_express, notes, created_at, accept_by, escrow_status, commission_amount, proposed_total, providers(display_name, slug)")
+    .select("id, service, status, total, subtotal, surcharge, extras_total, discount, delivery_fee, scheduled_at, is_express, notes, created_at, accept_by, escrow_status, commission_amount, commission_rate, proposed_total, providers(display_name, slug)")
     .eq("id", id)
     .maybeSingle();
   if (!o) notFound();
@@ -55,6 +58,8 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
   const { data: ticket } = status === "disputed"
     ? await supabase.from("support_tickets").select("id, subject, status").eq("order_id", id).eq("category", "dispute").order("created_at", { ascending: false }).limit(1).maybeSingle()
     : { data: null };
+  const providerNext = viewer === "provider" ? providerNextStep(service, status, escrow, o.proposed_total) : null;
+  const commission = o.commission_amount ?? orderCommission({ service: service === "carwash" ? "cleaning" : service, subtotal: o.subtotal, surcharge: o.surcharge, total: o.total, commissionRate: Number(o.commission_rate) });
   let available = 0;
   if (canPay || needsApproval) {
     const { data: bal } = await supabase.from("wallet_balances").select("available");
@@ -65,9 +70,13 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
       <div className="min-w-0 space-y-6">
       <div>
+        <Link href={backTo.href} className="tap -ml-1 mb-1 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-sm font-semibold text-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+          {backTo.label}
+        </Link>
         <p className="text-sm text-muted capitalize">{service} order · {provider?.display_name ?? "CleanConnect car wash"}</p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h1 className="text-2xl font-extrabold md:text-[28px]">{STATUS_LABEL[status]}</h1>
+          <h1 className="text-2xl font-extrabold md:text-[28px]">{viewer === "provider" ? providerStatusLabel(status, STATUS_LABEL[status]) : STATUS_LABEL[status]}</h1>
           {unpaid && !["cancelled", "declined", "expired", "completed"].includes(status) && (
             <span className="rounded-full bg-warning-bg px-3 py-1 text-xs font-bold text-warning">{viewer === "customer" ? "Payment needed" : "Awaiting payment"}</span>
           )}
@@ -94,6 +103,16 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
         </div>
       )}
 
+      {viewer === "provider" && providerNext && (
+        <div role="status" className={`flex items-start gap-3 rounded-card border p-4 ${providerNext.who === "you" ? "border-warning bg-warning-bg" : "border-border bg-surface"}`}>
+          <span aria-hidden="true" className={`mt-1.5 size-2.5 shrink-0 rounded-full ${providerNext.who === "you" ? "animate-pulse bg-warning" : "bg-muted"}`} />
+          <div className="min-w-0 flex-1 text-sm">
+            <p className="font-bold">{providerNext.who === "you" ? "Your turn" : "Waiting on the customer"}</p>
+            <p className="mt-0.5 text-text-2">{providerNext.text}</p>
+            {service === "laundry" && status === "received" && <Link href={`/provider?intake=${o.id}#intake`} className="tap mt-2 inline-flex min-h-11 items-center rounded-input bg-primary px-4 text-sm font-bold text-white">Count items</Link>}
+          </div>
+        </div>
+      )}
       {END_STATES.includes(status) && <OrderEndBanner status={status} viewer={viewer} escrow={escrow} total={o.total} provider={provider} ticket={ticket} />}
       {needsApproval && <PriceApproval orderId={o.id} current={o.total} proposed={o.proposed_total!} available={available} />}
       {canPay && <PayCard orderId={o.id} total={o.total} available={available} />}
@@ -116,11 +135,6 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
         </div>
       )}
       {escrow === "held" && !END_STATES.includes(status) && <p className="text-sm text-muted">{formatNaira(o.total)} is held in escrow until the job is confirmed.</p>}
-      {escrow === "released" && viewer === "provider" && (
-        <p className="text-sm font-semibold text-primary">
-          Paid out: you earned {formatNaira(o.total - (o.commission_amount ?? 0))} after {formatNaira(o.commission_amount ?? 0)} commission.
-        </p>
-      )}
       {escrow === "refunded" && !END_STATES.includes(status) && <p className="text-sm text-muted">{formatNaira(o.total)} was refunded to the customer&apos;s wallet.</p>}
 
       <Suspense fallback={null}><OrderMedia orderId={o.id} service={service} status={status} viewer={viewer} /></Suspense>
@@ -145,11 +159,18 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
           {o.discount > 0 && <div className="flex justify-between"><dt>Discount</dt><dd>−{formatNaira(o.discount)}</dd></div>}
           {o.delivery_fee > 0 && <div className="flex justify-between"><dt>{service === "carwash" ? "Service fee" : "Pickup & delivery"}</dt><dd>{formatNaira(o.delivery_fee)}</dd></div>}
           <div className="flex justify-between text-base font-extrabold"><dt>Total</dt><dd>{formatNaira(o.total)}</dd></div>
+          {viewer === "provider" && service !== "carwash" && !["cancelled", "declined", "expired"].includes(status) && (
+            <>
+              {commission > 0 && <div className="flex justify-between text-muted"><dt>CleanConnect commission ({Math.round(Number(o.commission_rate) * 100)}%)</dt><dd>−{formatNaira(commission)}</dd></div>}
+              <div className="flex justify-between rounded-lg bg-primary-tint px-2.5 py-2 font-extrabold text-primary"><dt>{o.escrow_status === "released" ? "You earned" : "You earn"}</dt><dd>{formatNaira(o.total - commission)}</dd></div>
+            </>
+          )}
         </dl>
         <p className="mt-3 text-sm text-text-2">When: {formatWhen(o.scheduled_at)}</p>
         {addr
           ? <p className="text-sm text-text-2">Where: {addr.address}{addr.area ? `, ${addr.area}` : ""}</p>
           : viewer === "provider" && <p className="text-sm text-muted">The customer&apos;s address is shown after you accept.</p>}
+        {viewer === "provider" && !END_STATES.includes(status) && status !== "completed" && <Link href="/messages" className="tap mt-3 flex min-h-11 items-center justify-center rounded-input border border-border text-sm font-semibold">Message customer</Link>}
       </section>
 
       {(events ?? []).length > 0 && <section className="rounded-card border border-border bg-surface p-4 sm:p-5">
@@ -159,7 +180,7 @@ export async function OrderView({ id, viewer }: { id: string; viewer: "customer"
             <li key={e.id} className="relative flex gap-3 pb-3.5 last:pb-0">
               {i < all.length - 1 && <span className="absolute left-[4.5px] top-3 h-full w-px bg-border" aria-hidden="true" />}
               <span className={`relative mt-1.5 size-2.5 shrink-0 rounded-full ${i === all.length - 1 ? "bg-primary ring-4 ring-primary/20" : "bg-border"}`} />
-              <span className="flex flex-col"><span className={i === all.length - 1 ? "font-bold" : "text-text-2"}>{STATUS_LABEL[e.status as OrderStatus]}</span><span className="text-xs text-muted">{formatWhen(e.created_at)}</span></span>
+              <span className="flex flex-col"><span className={i === all.length - 1 ? "font-bold" : "text-text-2"}>{viewer === "provider" ? providerStatusLabel(e.status as OrderStatus, STATUS_LABEL[e.status as OrderStatus]) : STATUS_LABEL[e.status as OrderStatus]}</span><span className="text-xs text-muted">{formatWhen(e.created_at)}</span></span>
             </li>
           ))}
         </ol>
