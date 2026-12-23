@@ -90,6 +90,18 @@ export function TicketControls({ id, status, priority, me }: { id: string; statu
   );
 }
 
+export function ResolveButton({ id, resolved }: { id: string; resolved: boolean }) {
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string>();
+  return (
+    <>
+      <button disabled={pending} onClick={() => start(async () => setError((await updateTicket(id, resolved ? "open" : "resolved", null, null)).error))}
+        className={`${base} ${resolved ? "border border-border bg-surface" : "bg-primary text-white hover:bg-primary-hover"}`}>{pending ? "Saving…" : resolved ? "Reopen" : "Mark resolved"}</button>
+      {error && <span role="alert" className="w-full text-sm text-danger">{error}</span>}
+    </>
+  );
+}
+
 export function SettleButton() {
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<string>();

@@ -4,6 +4,7 @@ import { orderRef, type OrderService } from "@cleanconnect/shared";
 import { createClient } from "@/lib/supabase/server";
 import { formatWhen, timeAgo } from "@/lib/time";
 import { ReplyForm } from "@/components/ops/Forms";
+import { ResolveButton } from "@/components/ops/Buttons";
 import { ScrollToEnd } from "@/components/admin/ScrollToEnd";
 import { PRIO_PILL, ROLE_LABEL, STATUS_PILL } from "@/components/admin/TicketList";
 
@@ -22,10 +23,12 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/admin/chat">[
   const sp = await searchParams;
   const picked = typeof sp.t === "string" ? sp.t : undefined;
   const onlyReply = sp.f === "reply";
+  const resolvedView = sp.s === "resolved";
+  const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase().slice(0, 60) : "";
   const supabase = await createClient();
   const { data } = await supabase.from("support_tickets")
     .select("id, subject, status, priority, category, created_by, updated_at, creator:users!support_tickets_created_by_fkey(name, role), orders(id, service)")
-    .neq("status", "resolved").order("updated_at", { ascending: false }).limit(60);
+    [resolvedView ? "eq" : "neq"]("status", "resolved").order("updated_at", { ascending: false }).limit(60);
   const tickets = (data ?? []) as unknown as T[];
   const ids = tickets.map((t) => t.id);
   const { data: msgs } = ids.length ? await supabase.from("ticket_messages").select("id, ticket_id, sender_id, body, internal, created_at").in("ticket_id", ids).order("created_at").order("id") : { data: [] };
@@ -35,14 +38,15 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/admin/chat">[
   // "Needs a reply" = the customer spoke last, so the ball is with staff.
   const needsReply = (t: T) => { const m = last(t); return !!m && m.sender_id === t.created_by; };
   const waiting = tickets.filter(needsReply).length;
-  const list = onlyReply ? tickets.filter(needsReply) : tickets;
+  const matches = (t: T) => !q || [t.subject, one(t.creator)?.name ?? "", last(t)?.body ?? ""].some((x) => x.toLowerCase().includes(q));
+  const list = tickets.filter((t) => (!onlyReply || needsReply(t)) && matches(t));
   const current = tickets.find((t) => t.id === picked) ?? (picked ? undefined : list[0]);
   const thread = current ? byTicket.get(current.id) ?? [] : [];
-  const href = (id?: string, reply = onlyReply) => `/admin/chat${id || reply ? `?${[id && `t=${id}`, reply && "f=reply"].filter(Boolean).join("&")}` : ""}`;
+  const href = (id?: string, reply = onlyReply, res = resolvedView) => { const parts = [id && `t=${id}`, reply && "f=reply", res && "s=resolved", q && `q=${encodeURIComponent(q)}`].filter(Boolean); return `/admin/chat${parts.length ? `?${parts.join("&")}` : ""}`; };
   const chip = (on: boolean) => `flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] ${on ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`;
   const showConversation = !!picked && !!current;
 
-  if (tickets.length === 0) return <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">No open conversations. New support messages from customers and providers appear here.</p>;
+  if (tickets.length === 0 && !resolvedView) return <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">No open conversations. New support messages from customers and providers appear here.</p>;
 
   const cur = current ? one(current.creator) : null;
   const curOrder = current ? one(current.orders) : null;
@@ -51,13 +55,18 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/admin/chat">[
     <div className="grid overflow-hidden rounded-2xl border border-border bg-surface lg:h-[calc(100dvh-15rem)] lg:min-h-[520px] lg:grid-cols-[360px_minmax(0,1fr)]">
       <section aria-label="Conversations" className={`${showConversation ? "hidden lg:flex" : "flex"} min-h-0 flex-col border-border lg:border-r`}>
         <div className="flex flex-col gap-2 border-b border-border p-3">
+          <form action="/admin/chat" role="search" className="flex gap-2">
+            {onlyReply && <input type="hidden" name="f" value="reply" />}{resolvedView && <input type="hidden" name="s" value="resolved" />}
+            <input name="q" defaultValue={q} type="search" placeholder="Search name, subject or message" aria-label="Search conversations" className="min-h-11 min-w-0 flex-1 rounded-input border border-border bg-surface px-3 text-sm" />
+          </form>
           <div className="chip-row">
-            <Link href={href(picked, false)} className={chip(!onlyReply)}>All · {tickets.length}</Link>
-            <Link href={href(picked, true)} className={chip(onlyReply)}>Needs reply · {waiting}</Link>
+            <Link href={href(undefined, false, false)} className={chip(!onlyReply && !resolvedView)}>Open</Link>
+            <Link href={href(undefined, true, false)} className={chip(onlyReply)}>Needs reply · {waiting}</Link>
+            <Link href={href(undefined, false, true)} className={chip(resolvedView)}>Resolved</Link>
           </div>
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto">
-          {list.length === 0 && <li className="p-5 text-sm text-muted">Everyone has been answered.</li>}
+          {list.length === 0 && <li className="p-5 text-sm text-muted">{q ? `Nothing matches “${q}”.` : resolvedView ? "No resolved conversations yet." : "Everyone has been answered."}</li>}
           {list.map((t) => {
             const by = one(t.creator); const name = by?.name || "User"; const m = last(t); const on = current?.id === t.id; const nr = needsReply(t);
             return (
@@ -94,6 +103,7 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/admin/chat">[
                 <span className={`rounded-full px-2.5 py-1 ${(STATUS_PILL[current.status] ?? STATUS_PILL.open).cls}`}>{(STATUS_PILL[current.status] ?? STATUS_PILL.open).text}</span>
                 <span className={`rounded-full px-2.5 py-1 capitalize ${PRIO_PILL[current.priority]}`}>{current.priority}</span>
                 {curOrder && <Link href={`/admin/orders/${curOrder.id}`} className="tap rounded-full bg-bg px-2.5 py-1 hover:text-primary">#{orderRef(curOrder.service, curOrder.id)}</Link>}
+                <ResolveButton id={current.id} resolved={current.status === "resolved"} />
                 <Link href={`/admin/support/${current.id}`} className="tap flex min-h-11 items-center text-primary">Manage ticket →</Link>
               </span>
             </div>
