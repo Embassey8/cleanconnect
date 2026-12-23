@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { addFinanceEntry, createTicket, replyTicket, submitApplication, type OpsState } from "@/app/ops/actions";
 
 const input = "min-h-11 w-full rounded-input border border-border bg-surface px-3 text-base";
@@ -88,15 +88,16 @@ export function ReplyForm({ ticketId, staff }: { ticketId: string; staff: boolea
 
 export function FinanceForm() {
   const [state, action, pending] = useActionState<OpsState, FormData>(addFinanceEntry, {});
+  const [kind, setKind] = useState<"expense" | "income">("expense");
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-2">
-      <select name="kind" className={input} aria-label="Type" defaultValue="expense">
+      <select name="kind" className={input} aria-label="Type" value={kind} onChange={(e) => setKind(e.target.value as "expense" | "income")}>
         <option value="expense">Expense</option><option value="income">Income</option>
       </select>
-      <select name="category" className={input} aria-label="Category" defaultValue="salaries">
-        <option value="salaries">Salaries</option><option value="marketing">Marketing</option>
-        <option value="payments">Payment fees</option><option value="operations">Operations</option>
-        <option value="advertising">Advertising income</option>
+      <select key={kind} name="category" className={input} aria-label="Category" defaultValue={kind === "income" ? "advertising" : "salaries"}>
+        {kind === "income"
+          ? <option value="advertising">Advertising income</option>
+          : <><option value="salaries">Salaries</option><option value="marketing">Marketing</option><option value="payments">Payment fees</option><option value="operations">Operations</option></>}
       </select>
       <input name="amount" inputMode="numeric" placeholder="Amount (₦)" aria-label="Amount" className={input} required />
       <input name="on" type="date" aria-label="Date" className={input} />

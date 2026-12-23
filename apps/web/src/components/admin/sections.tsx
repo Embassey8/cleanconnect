@@ -109,6 +109,30 @@ export async function Kpis({ month }: { month: string }) {
   );
 }
 
+/* ---------- Finance headline (income page) ---------- */
+export async function FinanceHeadline({ month }: { month: string }) {
+  await connection();
+  const keys = recentMonths(12).map((m) => m.key);
+  const prevKey = keys[keys.indexOf(month) + 1];
+  const [cur, prev] = await Promise.all([finance(month), prevKey ? finance(prevKey) : Promise.resolve(null)]);
+  if (!cur) return null;
+  const tile = "lift flex flex-col gap-1.5 rounded-[14px] border border-border bg-surface p-[18px]";
+  const delta = (a: number, b: number | undefined, goodWhenUp = true) => {
+    if (b === undefined || b <= 0) return <span className="text-xs text-muted">Nothing to compare yet</span>;
+    const up = a >= b; const good = up === goodWhenUp;
+    return <span className={`text-xs font-semibold ${a === b ? "text-muted" : good ? "text-primary" : "text-danger"}`}>{up ? "▲" : "▼"} {Math.abs(Math.round(((a - b) / b) * 1000) / 10)}% vs last month</span>;
+  };
+  return (
+    <section aria-label="Month at a glance" className="stagger grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+      <div className={tile}><span className="text-[13px] text-muted">Income</span><span className="num text-2xl font-extrabold">{money(cur.calc.income)}</span>{delta(cur.calc.income, prev?.calc.income)}</div>
+      <div className={tile}><span className="text-[13px] text-muted">Costs</span><span className="num text-2xl font-extrabold">{money(cur.calc.costs)}</span>{delta(cur.calc.costs, prev?.calc.costs, false)}</div>
+      <div className="lift flex flex-col gap-1.5 rounded-[14px] bg-primary p-[18px] text-white"><span className="text-[13px] text-[#cdebe1]">Net profit</span><span className="num text-2xl font-extrabold">{money(cur.calc.profit)}</span>
+        <span className="text-xs text-[#cdebe1]">{cur.calc.profit < 0 ? "Running at a loss" : "Income minus costs"}</span></div>
+      <div className={tile}><span className="text-[13px] text-muted">Profit margin</span><span className="num text-2xl font-extrabold">{cur.calc.margin}%</span><span className="text-xs text-muted">{prev ? `Last month ${prev.calc.margin}%` : "Share of income kept"}</span></div>
+    </section>
+  );
+}
+
 /* ---------- Income & profit ---------- */
 export async function FinanceSection({ month }: { month: string }) {
   await connection(); // the month list below reads the clock
@@ -146,7 +170,7 @@ export async function FinanceSection({ month }: { month: string }) {
             );
           })}
         </div>
-        <div className="-mt-2.5 grid grid-cols-6 gap-4 text-center text-xs text-muted">{months.map((m) => <span key={m.key} className={m.key === month ? "font-bold text-ink" : ""}>{m.label}</span>)}</div>
+        <div className="-mt-2.5 grid grid-cols-6 gap-4 text-center text-xs text-muted">{months.map((m) => <Link key={m.key} href={`/admin/income?month=${m.key}`} aria-current={m.key === month ? "date" : undefined} className={`tap flex items-center justify-center rounded-lg hover:bg-bg ${m.key === month ? "font-bold text-ink" : ""}`}>{m.label}</Link>)}</div>
       </section>
       <section aria-labelledby="calc-h" className={`${card} flex-[2_1_320px]`}>
         <h2 id="calc-h" className={h2}>Profit calculation · {long.split(" ")[0]}</h2>
@@ -156,6 +180,9 @@ export async function FinanceSection({ month }: { month: string }) {
           {row("VIP subscriptions", money(cur.raw.vip))}
           {row("Advertising", money(cur.raw.advertising))}
           {total("Total income", money(cur.calc.income))}
+          {cur.calc.income > 0 && <div aria-hidden="true" className="-mt-1 flex h-2 overflow-hidden rounded-full bg-bg-admin">
+            {[[cur.raw.marketplaceCommission, "bg-primary"], [cur.raw.carwashRevenue, "bg-carwash"], [cur.raw.vip, "bg-vip"], [cur.raw.advertising, "bg-[#a8d5c6]"]].map(([v, c], i) => <span key={i} className={`bar-fill block h-full ${c}`} style={{ width: `${(Number(v) / cur.calc.income) * 100}%` }} />)}
+          </div>}
           {row("Car wash partner payouts", `−${money(cur.raw.partnerPayouts)}`, "text-danger")}
           {row("Staff salaries", `−${money(cur.raw.expenses.salaries ?? 0)}`, "text-danger")}
           {row("Marketing, payments & ops", `−${money(other)}`, "text-danger")}
@@ -191,7 +218,7 @@ function MoneyTable({ title, note, head, rows, empty }: { title: string; note: s
   );
 }
 
-export async function MoneySection({ month }: { month: string }) {
+export async function MoneySection({ month, hideProfit }: { month: string; hideProfit?: boolean }) {
   const supabase = await createClient();
   const [{ data, error }, fin] = await Promise.all([supabase.rpc("admin_money", { p_month: monthDate(month) }), finance(month)]);
   if (error || !data || !fin) return null;
@@ -202,15 +229,15 @@ export async function MoneySection({ month }: { month: string }) {
   const cut = d.providers.reduce((a, r) => a + n(r, "gross"), 0);
   return (
     <>
-      <section aria-label="Where the money went" className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+      <section aria-label="Where the money went" className={`grid grid-cols-2 gap-3.5 ${hideProfit ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
         <div className={tile}><span className="text-[13px] text-muted">Providers billed</span><span className="text-2xl font-extrabold">{money(cut)}</span>
           <span className="text-xs text-muted">{money(t.provider_net)} kept after fees</span></div>
         <div className={tile}><span className="text-[13px] text-muted">Service fees earned</span><span className="text-2xl font-extrabold">{money(t.commission)}</span>
           <span className="text-xs text-muted">Taken from laundry and cleaning orders</span></div>
         <div className={tile}><span className="text-[13px] text-muted">Car wash margin</span><span className="text-2xl font-extrabold">{money(t.carwash_margin)}</span>
           <span className="text-xs text-muted">Customer price less partner payouts</span></div>
-        <div className="flex flex-col gap-1 rounded-[14px] bg-primary p-[18px] text-white"><span className="text-[13px] text-[#cdebe1]">Net profit</span>
-          <span className="text-2xl font-extrabold">{money(fin.calc.profit)}</span><span className="text-xs text-[#cdebe1]">{fin.calc.margin}% margin after costs</span></div>
+        {!hideProfit && <div className="flex flex-col gap-1 rounded-[14px] bg-primary p-[18px] text-white"><span className="text-[13px] text-[#cdebe1]">Net profit</span>
+          <span className="text-2xl font-extrabold">{money(fin.calc.profit)}</span><span className="text-xs text-[#cdebe1]">{fin.calc.margin}% margin after costs</span></div>}
       </section>
       <MoneyTable title="Service providers" note="Settled this month. Gross is what customers paid; the service fee goes to CleanConnect."
         head={["Provider", "Orders", "Gross", "Service fee", "Kept", "VIP paid", "Wallet"]} empty="No approved shops or individuals yet."
