@@ -9,7 +9,7 @@ import { NavIcon, TabBar, TabBarSpacer, type TAB_ICONS } from "@/components/shel
 
 const NAV_ICON: Record<string, keyof typeof TAB_ICONS> = {
   "/admin/overview": "chart", "/admin/approvals": "check", "/admin/registrations": "user", "/admin/applications": "list", "/admin/staff": "pin",
-  "/admin/orders": "list", "/admin/requests": "car", "/admin/vip": "crown", "/admin/income": "wallet", "/admin/payouts": "tag", "/admin/support": "help", "/admin/chat": "chat",
+  "/admin/orders": "list", "/admin/requests": "car", "/admin/vip": "crown", "/admin/income": "wallet", "/admin/payouts": "tag", "/admin/support": "help", "/admin/chat": "chat", "/admin/settings": "sliders",
 };
 
 export interface ShellInfo {

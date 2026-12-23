@@ -19,6 +19,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin/payouts", label: "Payouts & disputes", title: "Payouts & disputes", sub: "Settle withdrawals and decide disputed orders" },
   { href: "/admin/support", label: "Support & help", group: "SUPPORT", badge: "tickets", title: "Support & help", sub: "Open tickets and live chat" },
   { href: "/admin/chat", label: "Chat", title: "Chat", sub: "Live conversations with customers and providers" },
+  { href: "/admin/settings", label: "Settings", group: "SYSTEM", title: "Settings", sub: "Platform rules and prices currently in force" },
 ];
 
 const SEARCH: AdminNavItem = { href: "/admin/search", label: "Search", title: "Search results", sub: "Users, providers and orders matching your search" };
