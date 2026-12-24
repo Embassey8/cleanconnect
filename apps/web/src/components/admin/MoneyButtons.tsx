@@ -11,7 +11,7 @@ export function PayoutButtons({ payoutId }: { payoutId: string }) {
   const run = (s: "paid" | "failed") => start(async () => setError((await markPayout(payoutId, s)).error));
   return (
     <div className="space-y-1">
-      <div className="flex gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex">
         <button disabled={pending} onClick={() => run("paid")} className={`${base} bg-primary text-white hover:bg-primary-hover`}>Mark paid</button>
         <button disabled={pending} onClick={() => run("failed")} className={`${base} border border-border bg-surface text-danger`}>Failed</button>
       </div>
@@ -39,7 +39,7 @@ export function DisputeButtons({ orderId, total, commission = 0 }: { orderId: st
             ? `Pay the provider? They receive ${commission > 0 ? fmt(total - commission) : `${fmt(total)} minus commission`} and the order is marked completed.`
             : `Refund ${fmt(total)} to the customer? The order is marked cancelled.`} This can&apos;t be undone.
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid gap-2 sm:flex sm:flex-wrap">
           <button disabled={pending} onClick={() => confirm(choice)} className={`${base} ${release ? "bg-primary text-white hover:bg-primary-hover" : "bg-danger text-white"}`}>
             {pending ? "Working…" : release ? "Yes, pay provider" : "Yes, refund customer"}
           </button>
@@ -51,7 +51,7 @@ export function DisputeButtons({ orderId, total, commission = 0 }: { orderId: st
   }
   return (
     <div className="space-y-1">
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <button onClick={() => setChoice("release")} className={`${base} bg-primary text-white hover:bg-primary-hover`}>Pay provider</button>
         <button onClick={() => setChoice("refund")} className={`${base} border border-border bg-surface text-danger`}>Refund customer</button>
       </div>

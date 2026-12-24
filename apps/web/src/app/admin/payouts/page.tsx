@@ -97,8 +97,8 @@ async function Disputes() {
                 <p className="text-sm text-text-2">{c?.name || "Customer"} vs {p?.display_name ?? "Car wash partner"} · reported {formatWhen(o.created_at)}</p>
               </div>
               <span className="flex items-center gap-3 text-sm font-semibold">
-                <Link href={`/admin/orders/${o.id}`} className="tap text-primary">View order</Link>
-                {t && <Link href={`/admin/support/${t.id}`} className="tap text-primary">Open ticket</Link>}
+                <Link href={`/admin/orders/${o.id}`} className="flex min-h-11 items-center text-primary">View order</Link>
+                {t && <Link href={`/admin/support/${t.id}`} className="flex min-h-11 items-center text-primary">Open ticket</Link>}
               </span>
             </div>
             {t ? (
@@ -123,19 +123,19 @@ async function Platform() {
     supabase.from("payouts").select("amount").eq("status", "pending"),
     supabase.from("orders").select("total").eq("status", "disputed").eq("escrow_status", "held"),
   ]);
-  const tile = "flex flex-col gap-1 rounded-[14px] border border-border bg-surface p-[18px]";
+  const tile = "flex flex-col gap-1 rounded-[14px] border border-border bg-surface p-3.5 sm:p-[18px]";
   const owed = (pend ?? []).reduce((a, p) => a + p.amount, 0);
   const frozen = (held ?? []).reduce((a, o) => a + o.total, 0);
   return (
-    <section aria-label="Money summary" className="stagger grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+    <section aria-label="Money summary" className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5">
       <div className={tile}><span className="text-[13px] text-muted">To send to providers</span><span className="num text-2xl font-extrabold">{formatNaira(owed)}</span><span className="text-xs text-muted">{(pend ?? []).length} withdrawal{(pend ?? []).length === 1 ? "" : "s"} waiting</span></div>
       <div className={tile}><span className="text-[13px] text-muted">Frozen in disputes</span><span className="num text-2xl font-extrabold">{formatNaira(frozen)}</span><span className="text-xs text-muted">{(held ?? []).length} order{(held ?? []).length === 1 ? "" : "s"} to decide</span></div>
-      <div className="flex flex-col gap-1 rounded-[14px] bg-primary p-[18px] text-white"><span className="text-[13px] text-[#cdebe1]">Platform balance</span><span className="num text-2xl font-extrabold">{formatNaira(b?.available ?? 0)}</span><span className="text-xs text-[#cdebe1]">Commission and VIP fees</span></div>
+      <div className="col-span-2 flex flex-col gap-1 rounded-[14px] bg-primary p-3.5 text-white sm:col-span-1 sm:p-[18px]"><span className="text-[13px] text-[#cdebe1]">Platform balance</span><span className="num text-2xl font-extrabold">{formatNaira(b?.available ?? 0)}</span><span className="text-xs text-[#cdebe1]">Commission and VIP fees</span></div>
     </section>
   );
 }
 
-const card = "flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-[22px]";
+const card = "flex min-w-0 flex-col gap-3 sm:rounded-2xl sm:border sm:border-border sm:bg-surface sm:p-[22px]";
 
 export default function PayoutsPage() {
   return (
