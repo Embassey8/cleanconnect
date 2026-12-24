@@ -88,16 +88,16 @@ export function ReplyForm({ ticketId, staff }: { ticketId: string; staff: boolea
         </div>
       )}
       <label className="sr-only" htmlFor="reply-body">Reply</label>
-      <textarea id="reply-body" ref={box} name="body" rows={3} className={`${input} py-2`} required
+      <textarea id="reply-body" ref={box} name="body" rows={2} className={`${input} py-2`} required
         onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) e.currentTarget.form?.requestSubmit(); }} />
-      {staff && (
-        <label className="flex min-h-11 items-center gap-2 text-sm">
-          <input type="checkbox" name="internal" /> Internal note (hidden from the customer)
-        </label>
-      )}
       <Feedback s={state} />
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3 sm:justify-start">
         <button disabled={pending} className={btn}>{pending ? "Sending…" : "Send"}</button>
+        {staff && (
+          <label className="flex min-h-11 items-center gap-2 text-sm sm:order-first sm:mr-2">
+            <input type="checkbox" name="internal" /> <span><span className="sm:hidden">Internal note</span><span className="max-sm:hidden">Internal note (hidden from the customer)</span></span>
+          </label>
+        )}
         <span className="hidden text-xs text-muted sm:inline">Ctrl/⌘ + Enter to send</span>
       </div>
     </form>

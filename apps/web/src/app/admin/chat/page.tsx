@@ -52,7 +52,7 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/admin/chat">[
   const curOrder = current ? one(current.orders) : null;
 
   return (
-    <div className="grid overflow-hidden rounded-2xl border border-border bg-surface lg:h-[calc(100dvh-15rem)] lg:min-h-[520px] lg:grid-cols-[360px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-2xl border border-border bg-surface lg:h-[calc(100dvh-15rem)] lg:min-h-[520px] lg:grid-cols-[360px_minmax(0,1fr)]">
       <section aria-label="Conversations" className={`${showConversation ? "hidden lg:flex" : "flex"} min-h-0 flex-col border-border lg:border-r`}>
         <div className="flex flex-col gap-2 border-b border-border p-3">
           <form action="/admin/chat" role="search" className="flex gap-2">
@@ -88,7 +88,7 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/admin/chat">[
         </ul>
       </section>
 
-      <section aria-label="Conversation" className={`${showConversation ? "flex" : "hidden lg:flex"} min-h-0 min-w-0 flex-col max-lg:h-[calc(100dvh-14rem)]`}>
+      <section aria-label="Conversation" className={`${showConversation ? "flex" : "hidden lg:flex"} min-h-0 min-w-0 scroll-mt-[4.5rem] flex-col max-lg:h-[calc(100dvh-14rem)]`}>
         {!current ? <p className="m-auto p-8 text-sm text-muted">Select a conversation.</p> : (
           <>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-3">
@@ -99,15 +99,15 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/admin/chat">[
                 <span className="truncate font-extrabold">{cur?.name || "User"} <span className="text-sm font-normal text-muted">· {ROLE_LABEL[cur?.role ?? ""] ?? "User"}</span></span>
                 <span className="truncate text-[13px] text-text-2">{current.subject}</span>
               </div>
-              <span className="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-0 text-xs font-bold">
                 <span className={`rounded-full px-2.5 py-1 ${(STATUS_PILL[current.status] ?? STATUS_PILL.open).cls}`}>{(STATUS_PILL[current.status] ?? STATUS_PILL.open).text}</span>
                 <span className={`rounded-full px-2.5 py-1 capitalize ${PRIO_PILL[current.priority]}`}>{current.priority}</span>
                 {curOrder && <Link href={`/admin/orders/${curOrder.id}`} className="tap rounded-full bg-bg px-2.5 py-1 hover:text-primary">#{orderRef(curOrder.service, curOrder.id)}</Link>}
                 <ResolveButton id={current.id} resolved={current.status === "resolved"} />
-                <Link href={`/admin/support/${current.id}`} className="tap flex min-h-11 items-center text-primary">Manage ticket →</Link>
+                <Link href={`/admin/support/${current.id}`} className="tap flex min-h-11 items-center text-primary"><span className="sm:hidden">Manage →</span><span className="max-sm:hidden">Manage ticket →</span></Link>
               </span>
             </div>
-            <ScrollToEnd label="Messages" className="flex min-h-[220px] flex-1 flex-col gap-3 overflow-y-auto bg-[#fafbfa] p-4">
+            <ScrollToEnd bringIntoView label="Messages" className="flex min-h-[220px] flex-1 flex-col gap-3 overflow-y-auto bg-[#fafbfa] p-4">
               {thread.length === 0 && <p className="m-auto text-sm text-muted">No messages yet.</p>}
               {thread.map((m, i) => {
                 const theirs = m.sender_id === current.created_by;
