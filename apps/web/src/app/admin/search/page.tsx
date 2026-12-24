@@ -6,7 +6,7 @@ import { timeAgo } from "@/lib/time";
 import { statusPill } from "@/components/admin/orderUi";
 import { PRIO_PILL, ROLE_LABEL, STATUS_PILL } from "@/components/admin/TicketList";
 
-const card = "flex min-w-0 flex-col gap-1 rounded-2xl border border-border bg-surface p-4 sm:p-[22px]";
+const card = "flex min-w-0 scroll-mt-20 flex-col gap-1 rounded-2xl border border-border bg-surface p-3 sm:p-[22px]";
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
 const SVC: Record<string, string> = { cleaning: "House cleaning", laundry: "Laundry", carwash: "Car wash" };
 const PSTATUS: Record<string, string> = { approved: "bg-primary-tint text-primary", pending: "bg-warning-bg text-warning", rejected: "bg-danger-bg text-danger" };
@@ -19,10 +19,10 @@ function Hit({ text, q }: { text: string; q: string }) {
   return <>{text.slice(0, i)}<mark className="rounded bg-warning-bg px-0.5 text-inherit">{text.slice(i, i + q.length)}</mark>{text.slice(i + q.length)}</>;
 }
 
-function Group({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+function Group({ id, title, count, children }: { id: string; title: string; count: number; children: React.ReactNode }) {
   if (count === 0) return null;
   return (
-    <section className={card}>
+    <section id={id} className={card}>
       <h2 className="text-lg font-bold">{title} <span className="text-sm font-medium text-muted">· {count}</span></h2>
       <ul className="stagger flex flex-col">{children}</ul>
     </section>
@@ -65,8 +65,13 @@ async function Results({ searchParams }: { searchParams: PageProps<"/admin/searc
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm text-text-2">{total} result{total === 1 ? "" : "s"} for “<strong>{q}</strong>”. Each group shows up to 10.</p>
+      <nav aria-label="Jump to results" className="chip-row lg:hidden">
+        {[["orders", "Orders", hits.length], ["users", "Users", users?.length ?? 0], ["providers", "Providers", providers?.length ?? 0], ["tickets", "Tickets", tickets?.length ?? 0]].filter(([, , n]) => Number(n) > 0).map(([id, label, n]) => (
+          <a key={id as string} href={`#${id}`} className="flex min-h-11 items-center whitespace-nowrap rounded-full border border-border bg-surface px-3.5 text-[13px] font-semibold">{label} · {n}</a>
+        ))}
+      </nav>
       <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
-        <Group title="Orders" count={hits.length}>
+        <Group id="orders" title="Orders" count={hits.length}>
           {hits.map((o) => {
             const st = statusPill(o.status as OrderStatus);
             const c = one(o.users as { name: string } | { name: string }[] | null); const p = one(o.providers as { display_name: string } | { display_name: string }[] | null);
@@ -74,21 +79,21 @@ async function Results({ searchParams }: { searchParams: PageProps<"/admin/searc
               <li key={o.id}><Link href={`/admin/orders/${o.id}`} className={row}>
                 <span className="flex min-w-0 flex-1 basis-48 flex-col"><span className="font-bold"><Hit text={`#${orderRef(o.service as OrderService, o.id)}`} q={q} /> <span className="font-normal text-text-2">· {SVC[o.service] ?? o.service}</span></span>
                   <span className="truncate text-[13px] text-text-2"><Hit text={c?.name || "Customer"} q={q} /> → <Hit text={p?.display_name ?? "Not assigned"} q={q} /></span></span>
-                <span className="flex items-center gap-2 text-xs"><span className={`rounded-full px-2.5 py-1 font-bold ${st.cls}`}>{st.text}</span><strong className="num text-sm">{formatNaira(o.total)}</strong><span className="w-16 text-right text-muted">{timeAgo(o.created_at)}</span></span>
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"><span className={`rounded-full px-2.5 py-1 font-bold ${st.cls}`}>{st.text}</span><strong className="num text-sm">{formatNaira(o.total)}</strong><span className="w-16 text-right text-muted">{timeAgo(o.created_at)}</span></span>
               </Link></li>
             );
           })}
         </Group>
-        <Group title="Users" count={users?.length ?? 0}>
+        <Group id="users" title="Users" count={users?.length ?? 0}>
           {(users ?? []).map((u) => (
             <li key={u.id}><Link href={`/admin/registrations?q=${encodeURIComponent(u.email ?? u.name)}`} className={row}>
               <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-bg-admin text-sm font-extrabold text-text-2">{initials(u.name || u.email || "?")}</span>
               <span className="flex min-w-0 flex-1 basis-40 flex-col"><span className="truncate font-bold"><Hit text={u.name || "Unnamed"} q={q} /></span><span className="truncate text-[13px] text-text-2"><Hit text={u.email ?? "No email"} q={q} />{u.phone && <> · <Hit text={u.phone} q={q} /></>}</span></span>
-              <span className="flex items-center gap-2 text-xs"><span className="rounded-full bg-bg-admin px-2.5 py-1 font-bold text-text-2">{ROLE_LABEL[u.role] ?? u.role}</span><span className="w-16 text-right text-muted">{timeAgo(u.created_at)}</span></span>
+              <span className="flex items-center gap-2 text-xs max-sm:pl-[52px]"><span className="rounded-full bg-bg-admin px-2.5 py-1 font-bold text-text-2">{ROLE_LABEL[u.role] ?? u.role}</span><span className="w-16 text-right text-muted">{timeAgo(u.created_at)}</span></span>
             </Link></li>
           ))}
         </Group>
-        <Group title="Providers" count={providers?.length ?? 0}>
+        <Group id="providers" title="Providers" count={providers?.length ?? 0}>
           {(providers ?? []).map((p) => (
             <li key={p.id}><Link href={p.status === "pending" ? "/admin/approvals" : `/p/${p.slug}`} className={row}>
               <span className="flex min-w-0 flex-1 basis-40 flex-col"><span className="truncate font-bold"><Hit text={p.display_name} q={q} /></span><span className="truncate text-[13px] text-text-2">{SVC[p.service] ?? p.service}{(p.areas as string[] | null)?.length ? ` · ${(p.areas as string[]).join(", ")}` : ""}</span></span>
@@ -96,7 +101,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/admin/searc
             </Link></li>
           ))}
         </Group>
-        <Group title="Support tickets" count={tickets?.length ?? 0}>
+        <Group id="tickets" title="Support tickets" count={tickets?.length ?? 0}>
           {(tickets ?? []).map((t) => {
             const by = one(t.creator as { name: string | null; role: string } | { name: string | null; role: string }[] | null);
             const s = STATUS_PILL[t.status] ?? STATUS_PILL.open;
