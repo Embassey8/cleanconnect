@@ -107,9 +107,9 @@ async function Staff({ searchParams }: { searchParams: PageProps<"/admin/staff">
             {(admins ?? []).map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-bg-admin py-3 last:border-0">
                 <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-tint text-sm font-extrabold text-primary">{initials(a.name || a.email || "?")}</span>
-                <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex min-w-0 flex-[1_1_14rem] flex-col">
                   <span className="flex flex-wrap items-center gap-2 font-bold">{a.name || "Unnamed"}{a.id === me?.id && <span className="rounded-md bg-bg-admin px-1.5 py-0.5 text-[11px] font-bold text-text-2">You</span>}</span>
-                  <span className="break-all text-[13px] text-muted">{a.email}</span>
+                  <span className="break-words text-[13px] text-muted">{a.email}</span>
                 </span>
                 <span className="shrink-0 rounded-full bg-bg px-2.5 py-1 text-xs font-bold text-text-2 max-sm:ml-[52px]">{ROLE[a.admin_role ?? "super_admin"] ?? String(a.admin_role).replace(/_/g, " ")}</span>
               </li>
