@@ -243,7 +243,7 @@ a[aria-current="page"] .tab-carwash { background: var(--color-carwash-bg); trans
 .chev { transition: transform .25s; }
 
 /* Swipeable chip rows on phones (order status filters). */
-.chip-row { display: flex; gap: .375rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; }
+.chip-row { display: flex; gap: .375rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; scroll-padding-inline: 1rem; }
 .chip-row::-webkit-scrollbar { display: none; }
 .chip-row > * { flex-shrink: 0; scroll-snap-align: start; }
 @media (min-width: 768px) { .chip-row { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; } }
