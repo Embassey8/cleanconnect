@@ -40,7 +40,7 @@ export function CacCheck({ providerId, name, registeredName, last4, status, docu
       <a href="https://search.cac.gov.ng/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-primary">
         Open the CAC register ↗
       </a>
-      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional), e.g. RC number seen"
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)"
         aria-label="Note about the CAC check" className="min-h-11 w-full rounded-input border border-border bg-surface px-3 text-sm" />
       <div className="grid gap-2 sm:flex sm:flex-wrap">
         <button disabled={pending || !hasDocument} onClick={() => run("verified")}
