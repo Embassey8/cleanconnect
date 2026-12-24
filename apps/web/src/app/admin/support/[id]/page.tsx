@@ -77,8 +77,8 @@ async function Inner({ params }: { params: PageProps<"/admin/support/[id]">["par
           </div>
         </div>
 
-        <aside style={{ "--stick-top": "1.5rem" } as React.CSSProperties} className="stick flex min-w-0 flex-col gap-5">
-          <section className={card} aria-labelledby="ctl-h">
+        <aside style={{ "--stick-top": "1.5rem" } as React.CSSProperties} className="stick flex min-w-0 flex-col gap-5 max-lg:contents">
+          <section className={`${card} max-lg:order-first`} aria-labelledby="ctl-h">
             <h3 id="ctl-h" className="mb-3 font-extrabold">Manage</h3>
             <TicketControls id={id} status={t.status} priority={t.priority} me={me.id} />
             <p className={`mt-3 text-sm ${asg?.name ? "text-text-2" : "font-semibold text-warning"}`}>{asg?.name ? `Assigned to ${asg.name}` : "Nobody is handling this yet."}</p>

@@ -13,7 +13,7 @@ export default function AdminSupport(props: PageProps<"/admin/support">) {
   return (
     <div className="flex flex-wrap items-start gap-5">
       <Suspense fallback={<p className="text-muted">Loading…</p>}><List searchParams={props.searchParams} /></Suspense>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><ChatPanel /></Suspense>
+      <div className="hidden min-w-0 flex-[2_1_320px] md:flex [&>section]:flex-1"><Suspense fallback={<p className="text-muted">Loading…</p>}><ChatPanel /></Suspense></div>
     </div>
   );
 }

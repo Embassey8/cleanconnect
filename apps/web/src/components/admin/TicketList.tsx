@@ -60,7 +60,7 @@ export async function TicketList({ status, mine, me, q: qRaw }: { status: string
       </div>
       <form action="/admin/support" role="search" className="flex gap-2">
         {tab !== "open" && <input type="hidden" name="st" value={tab} />}{mine && <input type="hidden" name="mine" value="1" />}
-        <input name="q" defaultValue={q} type="search" placeholder="Search subject, name, category or order" aria-label="Search tickets" className="min-h-11 min-w-0 flex-1 rounded-input border border-border bg-surface px-3 text-sm" />
+        <input name="q" defaultValue={q} type="search" placeholder="Search tickets" aria-label="Search tickets" className="min-h-11 min-w-0 flex-1 rounded-input border border-border bg-surface px-3 text-sm" />
         <button className="min-h-11 rounded-input bg-primary px-4 text-sm font-bold text-white">Search</button>
       </form>
       <div className="flex flex-col gap-2">
