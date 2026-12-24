@@ -361,11 +361,14 @@ export async function ApprovalsSection({ type = "all", limit, basePath }: { type
 }
 
 /* ---------- Car wash requests ---------- */
+const clock = () => Date.now();
 export async function RequestsSection({ limit }: { limit?: number }) {
+  await connection(); // offer expiry reads the clock
+  const now = clock();
   const supabase = await createClient();
   const [{ data: orders }, { data: partners }, { data: quality }] = await Promise.all([
     supabase.from("orders")
-      .select("id, status, total, scheduled_at, created_at, carwash_package, vehicle, is_mobile, providers(display_name), order_addresses(area)")
+      .select("id, status, total, scheduled_at, created_at, carwash_package, vehicle, is_mobile, providers(display_name), order_addresses(area), carwash_jobs(offer_expires_at)")
       .eq("service", "carwash").in("status", ["requested", "assigning", "assigned", "en_route", "arrived", "condition_checked", "washing", "awaiting_signoff"]).order("created_at"),
     supabase.from("providers").select("id, display_name, areas, partner_scores(offers_total, offers_accepted, jobs_completed, on_time_jobs)").eq("service", "carwash").eq("status", "approved").eq("accepting_jobs", true),
     supabase.from("partner_quality").select("provider_id, rating_avg, jobs_completed, photo_jobs"),
@@ -391,12 +394,16 @@ export async function RequestsSection({ limit }: { limit?: number }) {
           {rows.map((o) => {
             const prov = one(o.providers) as { display_name: string } | null;
             const area = (one(o.order_addresses) as { area: string | null } | null)?.area;
+            const offer = one(o.carwash_jobs) as { offer_expires_at: string | null } | null;
             const assignable = o.status === "requested" || o.status === "assigning";
             return (
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-2.5 border-b border-bg-admin py-3 last:border-0">
                 <span className="flex flex-col gap-0.5">
                   <span className="text-sm font-semibold capitalize">{o.carwash_package} · {o.vehicle} · {formatNaira(o.total)}</span>
                   <span className="text-[13px] text-muted">{o.is_mobile ? "Come to customer" : "Drop-off"}{area ? ` · ${area}` : ""} · {formatWhen(o.scheduled_at ?? o.created_at)}{prov ? ` · ${prov.display_name}` : ""}</span>
+                  {o.status === "assigning" && offer?.offer_expires_at && (Date.parse(offer.offer_expires_at) > now
+                    ? <span className="text-[13px] font-bold text-warning">Offered to {prov?.display_name ?? "a partner"} · reply due by {formatWhen(offer.offer_expires_at)}</span>
+                    : <span className="text-[13px] font-bold text-danger">No reply · offer expired {formatWhen(offer.offer_expires_at)}</span>)}
                 </span>
                 {assignable ? <AssignControl orderId={o.id} partners={options} />
                   : <span className={`rounded-full bg-primary-tint px-2.5 py-1 text-xs font-bold text-primary`}>{STATUS_LABEL[o.status as OrderStatus]}</span>}

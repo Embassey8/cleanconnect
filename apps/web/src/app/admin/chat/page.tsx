@@ -26,11 +26,15 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/admin/chat">[
   const resolvedView = sp.s === "resolved";
   const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase().slice(0, 60) : "";
   const supabase = await createClient();
+  const COLS = "id, subject, status, priority, category, created_by, updated_at, creator:users!support_tickets_created_by_fkey(name, role), orders(id, service)";
   const { data } = await supabase.from("support_tickets")
-    .select("id, subject, status, priority, category, created_by, updated_at, creator:users!support_tickets_created_by_fkey(name, role), orders(id, service)")
+    .select(COLS)
     [resolvedView ? "eq" : "neq"]("status", "resolved").order("updated_at", { ascending: false }).limit(60);
   const tickets = (data ?? []) as unknown as T[];
-  const ids = tickets.map((t) => t.id);
+  // The open conversation can fall outside the current filter (just resolved or reopened). Keep it on screen.
+  const { data: off } = picked && !tickets.some((t) => t.id === picked) ? await supabase.from("support_tickets").select(COLS).eq("id", picked) : { data: [] };
+  const all = [...tickets, ...((off ?? []) as unknown as T[])];
+  const ids = all.map((t) => t.id);
   const { data: msgs } = ids.length ? await supabase.from("ticket_messages").select("id, ticket_id, sender_id, body, internal, created_at").in("ticket_id", ids).order("created_at").order("id") : { data: [] };
   const byTicket = new Map<string, M[]>();
   for (const m of (msgs ?? []) as M[]) { const a = byTicket.get(m.ticket_id) ?? []; a.push(m); byTicket.set(m.ticket_id, a); }
@@ -40,13 +44,13 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/admin/chat">[
   const waiting = tickets.filter(needsReply).length;
   const matches = (t: T) => !q || [t.subject, one(t.creator)?.name ?? "", last(t)?.body ?? ""].some((x) => x.toLowerCase().includes(q));
   const list = tickets.filter((t) => (!onlyReply || needsReply(t)) && matches(t));
-  const current = tickets.find((t) => t.id === picked) ?? (picked ? undefined : list[0]);
+  const current = all.find((t) => t.id === picked) ?? (picked ? undefined : list[0]);
   const thread = current ? byTicket.get(current.id) ?? [] : [];
   const href = (id?: string, reply = onlyReply, res = resolvedView) => { const parts = [id && `t=${id}`, reply && "f=reply", res && "s=resolved", q && `q=${encodeURIComponent(q)}`].filter(Boolean); return `/admin/chat${parts.length ? `?${parts.join("&")}` : ""}`; };
   const chip = (on: boolean) => `flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] ${on ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`;
   const showConversation = !!picked && !!current;
 
-  if (tickets.length === 0 && !resolvedView) return <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">No open conversations. New support messages from customers and providers appear here.</p>;
+  if (all.length === 0 && !resolvedView) return <p className="rounded-2xl border border-border bg-surface p-8 text-center text-muted">No open conversations. New support messages from customers and providers appear here.</p>;
 
   const cur = current ? one(current.creator) : null;
   const curOrder = current ? one(current.orders) : null;
