@@ -205,7 +205,18 @@ function MoneyTable({ title, note, head, rows, empty }: { title: string; note: s
     <section className={card}>
       <div><h2 className={h2}>{title}</h2><p className={sub}>{note}</p></div>
       {rows.length === 0 ? <p className="text-sm text-muted">{empty}</p> : (
-        <div className="-mx-2 overflow-x-auto">
+        <>
+        <ul className="flex flex-col md:hidden">
+          {rows.map((r, i) => (
+            <li key={i} className="border-b border-bg-admin py-3 last:border-0">
+              <p className="mb-2 font-bold">{r[0]}</p>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                {r.slice(1).map((c, j) => <div key={j}><dt className="text-xs text-muted">{head[j + 1]}</dt><dd className="num font-semibold">{c}</dd></div>)}
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <div className="-mx-2 hidden overflow-x-auto md:block">
           <table className="w-full min-w-[560px] text-sm">
             <thead><tr>{head.map((h, i) => <th key={h} className={`${th} ${i > 0 ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-bg-admin">
@@ -213,6 +224,7 @@ function MoneyTable({ title, note, head, rows, empty }: { title: string; note: s
             </tbody>
           </table>
         </div>
+        </>
       )}
     </section>
   );
@@ -225,11 +237,11 @@ export async function MoneySection({ month, hideProfit }: { month: string; hideP
   const d = data as unknown as { providers: MoneyRow[]; partners: MoneyRow[]; customers: MoneyRow[]; totals: Record<string, number> };
   const n = (r: MoneyRow, k: string) => Number(r[k] ?? 0);
   const t = d.totals;
-  const tile = "flex flex-col gap-1 rounded-[14px] border border-border bg-surface p-[18px]";
+  const tile = "flex flex-col gap-1 rounded-[14px] border border-border bg-surface p-3.5 sm:p-[18px]";
   const cut = d.providers.reduce((a, r) => a + n(r, "gross"), 0);
   return (
     <>
-      <section aria-label="Where the money went" className={`grid grid-cols-2 gap-3.5 ${hideProfit ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+      <section aria-label="Where the money went" className={`grid grid-cols-2 gap-3 sm:gap-3.5 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2 ${hideProfit ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
         <div className={tile}><span className="text-[13px] text-muted">Providers billed</span><span className="text-2xl font-extrabold">{money(cut)}</span>
           <span className="text-xs text-muted">{money(t.provider_net)} kept after fees</span></div>
         <div className={tile}><span className="text-[13px] text-muted">Service fees earned</span><span className="text-2xl font-extrabold">{money(t.commission)}</span>
