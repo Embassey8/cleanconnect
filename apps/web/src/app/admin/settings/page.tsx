@@ -9,9 +9,9 @@ const VEH: Record<string, string> = { saloon: "Saloon", suv: "SUV", bus: "Bus", 
 
 function Rule({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b border-bg-admin py-3 last:border-0">
-      <dt className="min-w-0 flex-1 basis-56"><span className="font-semibold">{label}</span>{note && <span className="block text-[13px] text-muted">{note}</span>}</dt>
-      <dd className="num font-extrabold">{value}</dd>
+    <div className="flex items-baseline justify-between gap-x-4 border-b border-bg-admin py-3 last:border-0">
+      <dt className="min-w-0 flex-1"><span className="font-semibold">{label}</span>{note && <span className="block text-[13px] text-muted">{note}</span>}</dt>
+      <dd className="num shrink-0 whitespace-nowrap font-extrabold">{value}</dd>
     </div>
   );
 }
@@ -80,7 +80,7 @@ async function Settings() {
             <>
               <div className="-mx-2 overflow-x-auto">
                 <table className="w-full min-w-[420px] text-sm">
-                  <thead><tr className="text-left text-xs text-muted"><th className="px-2 py-2 font-semibold">Package</th>{vehs.map((v) => <th key={v} className="px-2 py-2 text-right font-semibold">{VEH[v] ?? v}</th>)}</tr></thead>
+                  <thead><tr className="text-left text-xs text-muted"><th className="px-2 py-2 font-semibold">Package</th>{vehs.map((v) => <th key={v} className="px-2 py-2 text-right font-semibold capitalize">{VEH[v] ?? v}</th>)}</tr></thead>
                   <tbody className="divide-y divide-bg-admin">
                     {pkgs.map((pk) => (
                       <tr key={pk}><td className="px-2 py-2.5 font-semibold">{PKG[pk] ?? pk}</td>
