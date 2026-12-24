@@ -18,7 +18,7 @@ export function ReviewButtons({ providerId, unverified = 0 }: { providerId: stri
 
   return (
     <div className="space-y-2">
-      <div className="flex gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex">
         <button disabled={pending} onClick={() => (unverified > 0 && !confirming ? (setConfirming(true), setRejecting(false)) : run(true))}
           className="min-h-11 rounded-input bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60">{confirming ? "Yes, approve" : "Approve"}</button>
         <button disabled={pending} onClick={() => { setRejecting((v) => !v); setConfirming(false); }}
@@ -30,9 +30,9 @@ export function ReviewButtons({ providerId, unverified = 0 }: { providerId: stri
         </p>
       )}
       {rejecting && (
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (shown to the provider)"
-            className="min-h-11 flex-1 rounded-input border border-border px-3 text-sm" />
+            className="min-h-11 w-full flex-1 rounded-input border border-border px-3 text-sm" />
           <button disabled={pending || !reason.trim()} onClick={() => run(false)}
             className="min-h-11 rounded-input bg-danger px-4 text-sm font-bold text-white disabled:opacity-60">Confirm</button>
         </div>

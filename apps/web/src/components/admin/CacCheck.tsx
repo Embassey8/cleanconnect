@@ -33,7 +33,7 @@ export function CacCheck({ providerId, name, registeredName, last4, status, docu
           </a>
         ) : <p className="text-warning">The certificate is on file but its link could not be made. Reload the page to try again.</p>
       ) : <p className="font-semibold text-danger">No certificate was uploaded, so this check can&apos;t be marked verified.</p>}
-      <p className="text-text-2">
+      <p className="hidden text-text-2 sm:block">
         Compare the certificate with the register: the registered name{registeredName ? <> (<strong>{registeredName}</strong>)</> : null} and the full number,
         which should end in <strong>{last4 ?? "—"}</strong>.
       </p>
@@ -42,7 +42,7 @@ export function CacCheck({ providerId, name, registeredName, last4, status, docu
       </a>
       <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional), e.g. RC number seen"
         aria-label="Note about the CAC check" className="min-h-11 w-full rounded-input border border-border bg-surface px-3 text-sm" />
-      <div className="flex flex-wrap gap-2">
+      <div className="grid gap-2 sm:flex sm:flex-wrap">
         <button disabled={pending || !hasDocument} onClick={() => run("verified")}
           className="min-h-11 rounded-input bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60">Mark CAC verified</button>
         <button disabled={pending} onClick={() => run("mismatch")}

@@ -282,7 +282,7 @@ export async function ApprovalsSection({ type = "all", limit, basePath }: { type
       className={`flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] ${type === t ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`}>{label} · {counts[t]}</Link>
   );
   return (
-    <section id="approvals" aria-labelledby="appr-h" className={`${card} gap-4 ${basePath === "/admin/overview" ? "flex-[1_1_380px]" : ""}`}>
+    <section id="approvals" aria-labelledby="appr-h" className={`${card} gap-4 ${basePath === "/admin/overview" ? "flex-[1_1_380px]" : "max-sm:border-0 max-sm:bg-transparent max-sm:p-0"}`}>
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <h2 id="appr-h" className={h2}>Approve service providers <span className={sub}>· {every.length} pending</span></h2>
         {basePath !== "/admin/overview" && <div role="tablist" aria-label="Provider type" className="chip-row">{tab("all", "All")}{tab("business", "Shops (CAC)")}{tab("individual", "Individuals (NIN/BVN)")}</div>}
