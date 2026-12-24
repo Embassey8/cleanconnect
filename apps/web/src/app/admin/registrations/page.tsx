@@ -14,6 +14,38 @@ const initials = (n: string) => n.split(/[\s@]+/).filter(Boolean).slice(0, 2).ma
 const card = "flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-[22px]";
 const lagosDay = (ms: number) => new Date(ms + 3600_000).toISOString().slice(0, 10); // Lagos is UTC+1, no DST
 
+type SignIn = { user_id: string; name: string | null; email: string | null; role: string; last_sign_in_at: string };
+
+function SignIns({ signIns }: { signIns: SignIn[] | null }) {
+  const note = <p className="text-sm text-muted">Failed attempts and lockouts need the auth provider&apos;s logs and aren&apos;t wired up yet.</p>;
+  if (signIns === null) return <p className="text-sm text-muted">Login history isn&apos;t available yet. It needs the latest database update. Failed attempts and lockouts need the auth provider&apos;s logs.</p>;
+  return (
+    <>
+      <section className={card} aria-labelledby="si-h">
+        <h2 id="si-h" className="text-lg font-extrabold">Recent sign-ins <span className="text-sm font-semibold text-muted">· last {signIns.length}</span></h2>
+        {signIns.length === 0 ? <p className="text-sm text-muted">Nobody has signed in yet.</p> : (
+          <ul>
+            {signIns.map((u) => {
+              const r = ROLES.find((x) => x.id === u.role);
+              return (
+                <li key={u.user_id} className="flex items-center gap-3 border-b border-bg-admin py-3 last:border-0">
+                  <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-bg-admin text-sm font-extrabold text-text-2">{initials(u.name || u.email || "?")}</span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-bold">{u.name || "Unnamed"}</span>
+                    <span className="truncate text-[13px] text-text-2">{r?.label.replace(/s$/, "") ?? u.role}</span>
+                  </span>
+                  <span className="shrink-0 text-right text-[13px]"><span className="block font-semibold">{timeAgo(u.last_sign_in_at)}</span><span className="block text-xs text-muted">{formatWhen(u.last_sign_in_at)}</span></span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+      {note}
+    </>
+  );
+}
+
 async function Users({ searchParams }: { searchParams: PageProps<"/admin/registrations">["searchParams"] }) {
   await connection(); // "today" and the last-14-days chart read the clock
   const sp = await searchParams;
@@ -32,6 +64,7 @@ async function Users({ searchParams }: { searchParams: PageProps<"/admin/registr
     supabase.from("users").select("created_at").gte("created_at", since),
     supabase.from("users").select("role"),
   ]);
+  const { data: signIns, error: signInsError } = await supabase.rpc("admin_recent_sign_ins", { p_limit: 30 });
   const everyone = roleRows ?? [];
   const byRole = (id: string) => everyone.filter((u) => u.role === id).length;
   const days = Array.from({ length: 14 }, (_, i) => lagosDay(now - (13 - i) * 86_400_000));
@@ -104,7 +137,7 @@ async function Users({ searchParams }: { searchParams: PageProps<"/admin/registr
           </nav>
         )}
       </section>
-      <p className="text-sm text-muted">Login history, failed attempts and lockouts need the auth provider&apos;s logs and aren&apos;t wired up yet.</p>
+      <SignIns signIns={signInsError ? null : (signIns as SignIn[] | null) ?? []} />
     </div>
   );
 }
