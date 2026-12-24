@@ -13,14 +13,16 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/admin/over
       <Suspense fallback={wait}><AttentionStrip /></Suspense>
       <Suspense fallback={wait}><Kpis month={month} /></Suspense>
       <Suspense fallback={wait}><FinanceSection month={month} /></Suspense>
-      <Suspense fallback={wait}><ApprovalsSection limit={5} basePath="/admin/overview" /></Suspense>
+      <div className="flex flex-wrap items-stretch gap-5">
+        <Suspense fallback={wait}><ApprovalsSection limit={5} basePath="/admin/overview" /></Suspense>
+        <Suspense fallback={wait}><JobsSection /></Suspense>
+      </div>
       <div className="flex flex-wrap items-stretch gap-5">
         <Suspense fallback={wait}><RequestsSection limit={4} /></Suspense>
         <Suspense fallback={wait}><ActivitySection /></Suspense>
       </div>
-      <Suspense fallback={wait}><LocationsSection /></Suspense>
       <div className="flex flex-wrap items-stretch gap-5">
-        <Suspense fallback={wait}><JobsSection /></Suspense>
+        <div className="flex min-w-0 flex-[2_1_520px] [&>section]:flex-1"><Suspense fallback={wait}><LocationsSection /></Suspense></div>
         <Suspense fallback={wait}><VipSection limit={4} /></Suspense>
       </div>
       <div className="flex flex-wrap items-stretch gap-5">

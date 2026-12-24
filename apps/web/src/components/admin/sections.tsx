@@ -60,7 +60,7 @@ export async function AttentionStrip() {
           : <span className="rounded-full bg-primary-tint px-2.5 py-1 text-xs font-bold text-primary">All clear</span>}
       </div>
       {todo.length === 0 ? <p className="rounded-2xl border border-border bg-surface p-5 text-sm text-text-2">Nothing is waiting on you right now.</p> : (
-        <ul className="stagger grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <ul className="stagger grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))" }}>
           {todo.map((i) => (
             <li key={i.href}>
               <Link href={i.href} className="lift flex h-full flex-col gap-1 rounded-[14px] border border-warning bg-warning-bg p-4">
@@ -282,7 +282,7 @@ export async function ApprovalsSection({ type = "all", limit, basePath }: { type
       className={`flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] ${type === t ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`}>{label} · {counts[t]}</Link>
   );
   return (
-    <section id="approvals" aria-labelledby="appr-h" className={`${card} gap-4`}>
+    <section id="approvals" aria-labelledby="appr-h" className={`${card} gap-4 ${basePath === "/admin/overview" ? "flex-[1_1_380px]" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <h2 id="appr-h" className={h2}>Approve service providers <span className={sub}>· {every.length} pending</span></h2>
         {basePath !== "/admin/overview" && <div role="tablist" aria-label="Provider type" className="chip-row">{tab("all", "All")}{tab("business", "Shops (CAC)")}{tab("individual", "Individuals (NIN/BVN)")}</div>}
@@ -440,7 +440,7 @@ export async function LocationsSection() {
     <section id="locations" aria-labelledby="loc-h" className={`${card} gap-4`}>
       <h2 id="loc-h" className={h2}>Employees &amp; service providers by location</h2>
       <div className="flex flex-wrap gap-6">
-        <div role="img" aria-label="Map placeholder" className="flex min-h-[260px] flex-[1_1_360px] items-center justify-center rounded-xl border border-dashed border-[#a9b7b2] bg-[#e8eeeb] text-sm text-muted">Live map coming with location data</div>
+        <div role="img" aria-label="Map placeholder" className="flex min-h-[170px] flex-[1_1_360px] items-center justify-center rounded-xl border border-dashed border-[#a9b7b2] bg-[#e8eeeb] text-sm text-muted">Live map coming with location data</div>
         <div className="min-w-0 flex-[1_1_360px] overflow-x-auto">
           <table className="w-full min-w-0 border-collapse text-sm">
             <thead><tr className="text-left text-[13px] text-muted"><th className="border-b border-border p-2 font-semibold">Area</th><th className="border-b border-border p-2 font-semibold">Providers</th><th className="border-b border-border p-2 font-semibold">Share</th></tr></thead>
