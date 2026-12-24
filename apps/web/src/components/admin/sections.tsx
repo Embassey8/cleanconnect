@@ -514,12 +514,12 @@ export async function VipSection({ limit }: { limit?: number }) {
             const p = one(s.providers) as { display_name: string } | null;
             const d = daysUntil(s.current_period_end);
             return (
-              <li key={s.id} className="flex items-center justify-between gap-2.5 border-b border-bg-admin py-3 last:border-0">
-                <span className="flex flex-col gap-0.5">
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-2 border-b border-bg-admin py-3 last:border-0">
+                <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-sm font-semibold">{p?.display_name} · {formatNaira(s.price)}/month</span>
                   <span className="text-[13px] text-muted">{d <= 0 ? "Renewal due now" : `Renews in ${d} day${d === 1 ? "" : "s"}`} · {formatWhen(s.current_period_end)}</span>
                 </span>
-                <span className="flex gap-1.5 text-xs font-bold">
+                <span className="flex gap-1.5 whitespace-nowrap text-xs font-bold">
                   {d <= 7 && <span className="rounded-full bg-warning-bg px-2.5 py-1 text-warning">Renewal due</span>}
                   {!s.auto_renew && <span className="rounded-full bg-danger-bg px-2.5 py-1 text-danger">Won&apos;t renew</span>}
                 </span>
