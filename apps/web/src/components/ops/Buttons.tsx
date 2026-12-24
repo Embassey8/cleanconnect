@@ -51,13 +51,13 @@ export function ApplicationButtons({ id, next, nextLabel, final }: { id: string;
   const run = (stage: string, r?: string) => start(async () => setError((await advanceApplication(id, stage, r)).error));
   return (
     <div className="space-y-2">
-      <div className="flex gap-2">
+      <div className={`grid gap-2 sm:flex ${next ? "grid-cols-2" : ""}`}>
         {next && <button disabled={pending} onClick={() => (final && !confirming ? (setConfirming(true), setRejecting(false)) : run(next))} className={primary}>{confirming ? "Yes, confirm" : nextLabel}</button>}
         <button disabled={pending} onClick={() => { setRejecting((v) => !v); setConfirming(false); }} className={ghost}>Reject</button>
       </div>
       {confirming && <p role="alert" className="rounded-input bg-warning-bg px-3 py-2 text-sm font-semibold text-warning">This is the final step and can&apos;t be undone here. {nextLabel}?</p>}
       {rejecting && (
-        <div className="flex gap-2">
+        <div className="grid gap-2 sm:flex">
           <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason" aria-label="Reason"
             className="min-h-11 flex-1 rounded-input border border-border px-3 text-sm" />
           <button disabled={pending || !reason.trim()} onClick={() => run("rejected", reason)} className={ghost}>Confirm</button>

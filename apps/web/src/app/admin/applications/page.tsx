@@ -95,7 +95,7 @@ async function Applications({ searchParams }: { searchParams: PageProps<"/admin/
             const next = isClosed ? null : nextApplicationStage(a.kind, a.stage);
             const noDoc = a.kind === "partner" && !a.cac_document && !isClosed;
             return (
-              <li key={a.id} className={`flex flex-col gap-4 rounded-2xl border bg-surface p-5 ${a.stage === "rejected" ? "border-border opacity-80" : "border-border"}`}>
+              <li key={a.id} className={`flex flex-col gap-4 rounded-2xl border bg-surface p-4 sm:p-5 ${a.stage === "rejected" ? "border-border opacity-80" : "border-border"}`}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h3 className="text-lg font-extrabold">{a.kind === "partner" ? a.business_name : a.position}</h3>
@@ -106,8 +106,8 @@ async function Applications({ searchParams }: { searchParams: PageProps<"/admin/
                     {!isClosed && days(a.updated_at) >= 3 && <span className={`rounded-full px-2 py-0.5 font-bold ${days(a.updated_at) >= 7 ? "bg-danger-bg text-danger" : "bg-warning-bg text-warning"}`}>Waiting {days(a.updated_at)} days</span>}
                   </span>
                 </div>
-                <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-2">
-                  {a.phone && <a href={`tel:${a.phone}`} className="tap font-semibold text-primary">{a.phone}</a>}
+                <p className="flex flex-wrap items-center gap-x-4 gap-y-0 text-sm text-text-2">
+                  {a.phone && <a href={`tel:${a.phone}`} className="-my-2 flex min-h-11 items-center font-semibold text-primary">{a.phone}</a>}
                   {u?.email && <span className="break-all">{u.email}</span>}
                   {a.area && <span>{a.area}</span>}
                 </p>
