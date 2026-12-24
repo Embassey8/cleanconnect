@@ -69,7 +69,7 @@ async function Users({ searchParams }: { searchParams: PageProps<"/admin/registr
         <h2 id="users-h" className="text-lg font-bold">All users <span className="text-sm font-medium text-muted">· {total}</span></h2>
         <form action="/admin/registrations" role="search" className="flex gap-2">
           {role && <input type="hidden" name="role" value={role} />}
-          <input name="q" defaultValue={q} type="search" placeholder="Search name, email or phone" aria-label="Search users" className="min-h-11 min-w-0 flex-1 rounded-input border border-border bg-surface px-3 text-sm" />
+          <input name="q" defaultValue={q} type="search" placeholder="Name, email or phone" aria-label="Search users" className="min-h-11 min-w-0 flex-1 rounded-input border border-border bg-surface px-3 text-sm" />
           <button className="min-h-11 rounded-input bg-primary px-4 text-sm font-bold text-white">Search</button>
         </form>
         <div role="tablist" aria-label="Role" className="chip-row">
@@ -83,13 +83,13 @@ async function Users({ searchParams }: { searchParams: PageProps<"/admin/registr
               return (
                 <li key={u.id} className="flex flex-wrap items-center gap-3 border-b border-bg-admin py-3 last:border-0">
                   <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-bg-admin text-sm font-extrabold text-text-2">{initials(u.name || u.email || "?")}</span>
-                  <span className="flex min-w-0 flex-1 basis-48 flex-col">
+                  <span className="flex min-w-0 flex-1 basis-0 flex-col sm:basis-48">
                     <span className="truncate font-bold">{u.name || "Unnamed"}</span>
                     <span className="truncate text-[13px] text-text-2">{u.email ?? "No email"}{u.phone ? ` · ${u.phone}` : ""}</span>
                   </span>
-                  <span className="flex items-center gap-3 text-xs">
-                    <span className={`rounded-full px-2.5 py-1 font-bold ${r?.cls ?? "bg-bg-admin"}`}>{u.role === "admin" ? (u.admin_role ?? "super_admin").replace(/_/g, " ") : r?.label.replace(/s$/, "") ?? u.role}</span>
-                    <span className="w-20 text-right text-muted" title={formatWhen(u.created_at)}>{timeAgo(u.created_at)}</span>
+                  <span className="flex items-center gap-3 text-xs max-sm:basis-full max-sm:pl-[52px]">
+                    <span className={`rounded-full px-2.5 py-1 font-bold first-letter:uppercase ${r?.cls ?? "bg-bg-admin"}`}>{u.role === "admin" ? (u.admin_role ?? "super_admin").replace(/_/g, " ") : r?.label.replace(/s$/, "") ?? u.role}</span>
+                    <span className="text-muted sm:w-20 sm:text-right" title={formatWhen(u.created_at)}>{timeAgo(u.created_at)}</span>
                   </span>
                 </li>
               );
