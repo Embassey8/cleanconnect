@@ -385,7 +385,7 @@ export async function RequestsSection({ limit }: { limit?: number }) {
   const rows = limit ? (orders ?? []).slice(0, limit) : orders ?? [];
   return (
     <section id="requests" aria-labelledby="req-h" className={`${card} flex-[1_1_420px]`}>
-      <h2 id="req-h" className={h2}>User requests · car wash <span className={sub}>· assign a partner</span></h2>
+      <h2 id="req-h" className={h2}>User requests · car wash <span className={`${sub} max-sm:hidden`}>· assign a partner</span></h2>
       {rows.length === 0 ? <p className="text-sm text-muted">No car wash requests right now.</p> : (
         <ul className="flex flex-col">
           {rows.map((o) => {
@@ -423,12 +423,12 @@ export async function ActivitySection({ limit = 6 }: { limit?: number }) {
     <section id="activity" aria-labelledby="act-h" className={`${card} flex-[1_1_420px]`}>
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <h2 id="act-h" className={h2}>Registrations &amp; logins</h2>
-        <span className="text-[13px] text-muted">Today: {count ?? 0} sign-ups · logins aren&apos;t tracked yet</span>
+        <span className="text-[13px] text-muted">Today: {count ?? 0} sign-ups</span>
       </div>
       <ul className="flex flex-col text-sm">
         {(data ?? []).map((u) => (
           <li key={u.id} className="flex justify-between gap-2.5 border-b border-bg-admin py-2.5 last:border-0">
-            <span><span className={`${chip} mr-1.5 bg-primary-tint text-primary`}>Sign-up</span>{u.name || u.email || "Unnamed"} · {ROLE_LABEL[u.role] ?? u.role}</span>
+            <span className="min-w-0"><span className={`${chip} mr-1.5 bg-primary-tint text-primary`}>Sign-up</span>{u.name || u.email || "Unnamed"}<span className="text-muted"> · {ROLE_LABEL[u.role] ?? u.role}</span></span>
             <span className="shrink-0 text-muted">{timeAgo(u.created_at)}</span>
           </li>
         ))}
@@ -452,7 +452,7 @@ export async function LocationsSection() {
     <section id="locations" aria-labelledby="loc-h" className={`${card} gap-4`}>
       <h2 id="loc-h" className={h2}>Employees &amp; service providers by location</h2>
       <div className="flex flex-wrap gap-6">
-        <div role="img" aria-label="Map placeholder" className="flex min-h-[170px] flex-[1_1_360px] items-center justify-center rounded-xl border border-dashed border-[#a9b7b2] bg-[#e8eeeb] text-sm text-muted">Live map coming with location data</div>
+        <div role="img" aria-label="Map placeholder" className="flex min-h-[110px] flex-[1_1_360px] sm:min-h-[170px] items-center justify-center rounded-xl border border-dashed border-[#a9b7b2] bg-[#e8eeeb] text-sm text-muted">Live map coming with location data</div>
         <div className="min-w-0 flex-[1_1_360px] overflow-x-auto">
           <table className="w-full min-w-0 border-collapse text-sm">
             <thead><tr className="text-left text-[13px] text-muted"><th className="border-b border-border p-2 font-semibold">Area</th><th className="border-b border-border p-2 font-semibold">Providers</th><th className="border-b border-border p-2 font-semibold">Share</th></tr></thead>

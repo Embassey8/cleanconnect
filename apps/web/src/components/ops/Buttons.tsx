@@ -19,7 +19,7 @@ export function AssignControl({ orderId, partners }: { orderId: string; partners
           className="min-h-11 w-full min-w-0 max-w-full rounded-input border border-border bg-surface px-3 text-sm sm:w-auto sm:max-w-[22rem]">
           {partners.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
-        <button disabled={pending} onClick={() => start(async () => setError((await assignCarwash(orderId, partner)).error))} className={primary}>
+        <button disabled={pending} onClick={() => start(async () => setError((await assignCarwash(orderId, partner)).error))} className={`${primary} max-sm:w-full`}>
           Offer job
         </button>
       </div>
