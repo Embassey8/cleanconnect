@@ -8,7 +8,7 @@ import { formatWhen } from "@/lib/time";
 const SVC: Record<string, string> = { cleaning: "House cleaning", laundry: "Laundry", carwash: "Car wash" };
 const clock = () => Date.now();
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
-const card = "flex min-w-0 flex-col gap-3 rounded-2xl border border-vip-border bg-surface p-4 sm:p-[22px]";
+const card = "flex min-w-0 flex-col gap-3 sm:rounded-2xl sm:border sm:border-vip-border sm:bg-surface sm:p-[22px]";
 
 interface Sub { id: string; status: string; price: number; started_at: string; current_period_end: string; auto_renew: boolean;
   providers: { display_name: string; slug: string; service: string; areas: string[] | null } | { display_name: string; slug: string; service: string; areas: string[] | null }[] | null }
@@ -26,12 +26,12 @@ async function Vip() {
   const mrr = active.filter((s) => s.auto_renew).reduce((a, s) => a + s.price, 0);
   const soon = active.filter((s) => days(s.current_period_end) <= 7);
   const leaving = active.filter((s) => !s.auto_renew);
-  const tile = "flex flex-col gap-1 rounded-[14px] border border-border bg-surface p-[18px]";
+  const tile = "flex flex-col gap-1 rounded-[14px] border border-border bg-surface p-3.5 sm:p-[18px]";
 
   return (
     <div className="flex flex-col gap-5">
       <section aria-label="VIP summary" className="stagger grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <div className="flex flex-col gap-1 rounded-[14px] border border-vip-border bg-vip-bg p-[18px]"><span className="text-[13px] text-vip">Active VIP providers</span><span className="num text-[26px] font-extrabold text-vip">{active.length}</span><span className="text-xs text-text-2">{lapsed.length} lapsed</span></div>
+        <div className="flex flex-col gap-1 rounded-[14px] border border-vip-border bg-vip-bg p-3.5 sm:p-[18px]"><span className="text-[13px] text-vip">Active VIP providers</span><span className="num text-[26px] font-extrabold text-vip">{active.length}</span><span className="text-xs text-text-2">{lapsed.length} lapsed</span></div>
         <div className={tile}><span className="text-[13px] text-muted">Monthly recurring</span><span className="num text-[26px] font-extrabold">{formatNaira(mrr)}</span><span className="text-xs text-muted">From plans set to renew</span></div>
         <div className={tile}><span className="text-[13px] text-muted">Renewing within 7 days</span><span className="num text-[26px] font-extrabold">{soon.length}</span><span className="text-xs text-muted">{formatNaira(soon.filter((s) => s.auto_renew).reduce((a, s) => a + s.price, 0))} expected</span></div>
         <div className={tile}><span className="text-[13px] text-muted">Won&apos;t renew</span><span className={`num text-[26px] font-extrabold ${leaving.length ? "text-danger" : ""}`}>{leaving.length}</span><span className="text-xs text-muted">Worth a call before they lapse</span></div>
@@ -49,14 +49,14 @@ async function Vip() {
                 <li key={s.id} className={`flex flex-col gap-3 rounded-2xl border bg-surface p-4 ${!s.auto_renew ? "border-danger/50" : d <= 7 ? "border-warning/60" : "border-border"}`}>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <Link href={`/p/${p?.slug}`} className="tap flex items-center gap-2 text-lg font-extrabold hover:text-primary">{p?.display_name}<span className="rounded-md bg-vip-bg px-2 py-0.5 text-[11px] font-extrabold text-vip">VIP</span></Link>
+                      <Link href={`/p/${p?.slug}`} className="flex min-h-11 items-center gap-2 text-lg font-extrabold hover:text-primary">{p?.display_name}<span className="rounded-md bg-vip-bg px-2 py-0.5 text-[11px] font-extrabold text-vip">VIP</span></Link>
                       <p className="text-sm text-text-2">{SVC[p?.service ?? ""] ?? p?.service}{p?.areas?.length ? ` · ${p.areas.join(", ")}` : ""}</p>
                     </div>
                     <span className="num text-right text-sm font-bold">{formatNaira(s.price)}<span className="font-normal text-muted">/month</span></span>
                   </div>
                   <div>
                     <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-bg-admin"><span className="bar-fill block h-full rounded-full bg-vip" style={{ width: `${used}%` }} /></div>
-                    <p className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-xs text-muted"><span>Since {formatWhen(s.started_at)}</span><span>{d <= 0 ? "Renewal due now" : `${s.auto_renew ? "Renews" : "Ends"} in ${d} day${d === 1 ? "" : "s"} · ${formatWhen(s.current_period_end)}`}</span></p>
+                    <p className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-xs text-muted"><span className="max-sm:hidden">Since {formatWhen(s.started_at)}</span><span>{d <= 0 ? "Renewal due now" : `${s.auto_renew ? "Renews" : "Ends"} in ${d} day${d === 1 ? "" : "s"} · ${formatWhen(s.current_period_end)}`}</span></p>
                   </div>
                   <div className="flex flex-wrap gap-1.5 text-xs font-bold">
                     <span className={`rounded-full px-2.5 py-1 ${s.auto_renew ? "bg-primary-tint text-primary" : "bg-danger-bg text-danger"}`}>{s.auto_renew ? "Auto-renews" : "Won't renew"}</span>
@@ -70,7 +70,7 @@ async function Vip() {
       </section>
 
       {lapsed.length > 0 && (
-        <section className={`${card} !border-border`} aria-labelledby="lap-h">
+        <section className={`${card} sm:!border-border`} aria-labelledby="lap-h">
           <h2 id="lap-h" className="text-lg font-bold">Lapsed</h2>
           <ul className="divide-y divide-bg-admin text-sm">
             {lapsed.map((s) => { const p = one(s.providers); return (
