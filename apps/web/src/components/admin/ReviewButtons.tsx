@@ -3,10 +3,9 @@
 import { useState, useTransition } from "react";
 import { reviewProvider } from "@/app/admin/approvals/actions";
 
-export function ReviewButtons({ providerId, unverified = 0 }: { providerId: string; unverified?: number }) {
+export function ReviewButtons({ providerId, missing = [] }: { providerId: string; missing?: string[] }) {
   const [pending, start] = useTransition();
   const [rejecting, setRejecting] = useState(false);
-  const [confirming, setConfirming] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
 
@@ -19,14 +18,14 @@ export function ReviewButtons({ providerId, unverified = 0 }: { providerId: stri
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-2 sm:flex">
-        <button disabled={pending} onClick={() => (unverified > 0 && !confirming ? (setConfirming(true), setRejecting(false)) : run(true))}
-          className="min-h-11 rounded-input bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60">{confirming ? "Yes, approve" : "Approve"}</button>
-        <button disabled={pending} onClick={() => { setRejecting((v) => !v); setConfirming(false); }}
+        <button disabled={pending || missing.length > 0} onClick={() => run(true)} aria-describedby={missing.length > 0 ? `why-${providerId}` : undefined}
+          className="min-h-11 rounded-input bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60">Approve</button>
+        <button disabled={pending} onClick={() => { setRejecting((v) => !v); }}
           className="min-h-11 rounded-input border border-border bg-surface px-4 text-sm font-bold text-danger">Reject</button>
       </div>
-      {confirming && (
-        <p role="alert" className="rounded-input bg-warning-bg px-3 py-2 text-sm font-semibold text-warning">
-          {unverified} identity check{unverified === 1 ? " isn't" : "s aren't"} verified yet. Customers will see this provider as soon as you approve. Approve anyway?
+      {missing.length > 0 && (
+        <p id={`why-${providerId}`} className="rounded-input bg-warning-bg px-3 py-2 text-sm font-semibold text-warning">
+          Can&apos;t approve until {missing.join(" and ")} {missing.length === 1 ? "is" : "are"} verified.
         </p>
       )}
       {rejecting && (

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import {
-  STATUS_LABEL, TICKET_PRIORITY_ORDER, computeProfit, formatNaira, partnerScore, partnerTier, rankPartners,
+  STATUS_LABEL, TICKET_PRIORITY_ORDER, computeProfit, formatNaira, missingChecks, approvalChecks, partnerScore, partnerTier, rankPartners,
   type MonthlyFinance, type OrderStatus,
 } from "@cleanconnect/shared";
 import { createClient } from "@/lib/supabase/server";
@@ -303,12 +303,13 @@ export async function ApprovalsSection({ type = "all", limit, basePath }: { type
       {basePath === "/admin/overview" && rows.length > 0 ? (
         <ul className="flex flex-col">
           {rows.map((p) => {
-            const vs = (p.verifications ?? []) as { status: string }[]; const ok = vs.filter((v) => v.status === "verified").length;
+            const vs = (p.verifications ?? []) as { kind: string; status: string }[];
+            const need = approvalChecks(p.type, p.service).length; const ok = need - missingChecks(p.type, p.service, vs).length;
             return (
               <li key={p.id} className="border-b border-bg-admin last:border-0">
                 <Link href="/admin/approvals" className="flex min-h-14 items-center justify-between gap-3 py-2 hover:text-primary">
                   <span className="min-w-0"><span className="block truncate font-bold">{p.display_name}</span><span className="block truncate text-[13px] text-text-2">{p.type === "business" ? "Shop" : "Individual"} · <span className="capitalize">{p.service === "cleaning" ? "House cleaning" : p.service}</span> · {timeAgo(p.created_at)}</span></span>
-                  <span className="flex shrink-0 items-center gap-2 text-xs font-bold"><span className={`rounded-full px-2.5 py-1 ${ok === vs.length && vs.length > 0 ? "bg-primary-tint text-primary" : "bg-warning-bg text-warning"}`}>{ok}/{vs.length} verified</span><span aria-hidden="true" className="text-primary">Review →</span></span>
+                  <span className="flex shrink-0 items-center gap-2 text-xs font-bold"><span className={`rounded-full px-2.5 py-1 ${ok === need ? "bg-primary-tint text-primary" : "bg-warning-bg text-warning"}`}>{ok}/{need} verified</span><span aria-hidden="true" className="text-primary">Review →</span></span>
                 </Link>
               </li>
             );
@@ -318,7 +319,9 @@ export async function ApprovalsSection({ type = "all", limit, basePath }: { type
         <ul className="stagger grid gap-4 xl:grid-cols-2">
           {rows.map((p) => {
             const vs = (p.verifications ?? []) as { kind: string; status: string; provider_ref: string | null; document_path: string | null; registered_name: string | null }[];
-            const ok = vs.filter((v) => v.status === "verified").length;
+            const required: string[] = approvalChecks(p.type, p.service);
+            const missing = missingChecks(p.type, p.service, vs);
+            const ok = required.length - missing.length;
             const bad = vs.some((v) => v.status === "mismatch" || v.status === "failed");
             const cac = vs.find((v) => v.kind === "cac");
             const areas = (p.areas as string[] | null) ?? [];
@@ -332,7 +335,7 @@ export async function ApprovalsSection({ type = "all", limit, basePath }: { type
                   <span className="text-xs text-muted">Submitted {timeAgo(p.created_at)}</span>
                 </div>
                 <div>
-                  <p className="mb-2 flex items-center justify-between text-[13px] font-semibold"><span>Identity checks</span><span className={ok === vs.length && vs.length > 0 ? "text-primary" : "text-warning"}>{ok} of {vs.length} verified</span></p>
+                  <p className="mb-2 flex items-center justify-between text-[13px] font-semibold"><span>Identity checks</span><span className={missing.length === 0 ? "text-primary" : "text-warning"}>{ok} of {required.length} required verified</span></p>
                   <ul className="flex flex-col gap-1.5">
                     {vs.length === 0 && <li className="text-sm text-danger">No checks were started for this provider.</li>}
                     {vs.map((v) => {
@@ -341,7 +344,7 @@ export async function ApprovalsSection({ type = "all", limit, basePath }: { type
                         <li key={v.kind} className="flex items-center gap-3 text-sm">
                           <span aria-hidden="true" className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${i.cls}`}>{i.mark}</span>
                           <span className="font-semibold">{V_LABEL[v.kind] ?? v.kind}</span>
-                          <span className="ml-auto text-xs text-muted">{st.text.replace("✓ ", "")}</span>
+                          <span className="ml-auto text-xs text-muted">{st.text.replace("✓ ", "")}{!required.includes(v.kind) && " · not required"}</span>
                         </li>
                       );
                     })}
@@ -349,7 +352,7 @@ export async function ApprovalsSection({ type = "all", limit, basePath }: { type
                   {cac && <CacCheck providerId={p.id} name={p.display_name} registeredName={cac.registered_name} last4={cac.provider_ref}
                     status={cac.status} documentUrl={docs.get(p.id) ?? null} hasDocument={!!cac.document_path} />}
                 </div>
-                <div className="border-t border-bg-admin pt-4"><ReviewButtons providerId={p.id} unverified={Math.max(vs.length - ok, vs.length === 0 ? 1 : 0)} /></div>
+                <div className="border-t border-bg-admin pt-4"><ReviewButtons providerId={p.id} missing={missing.map((k) => V_LABEL[k] ?? k.toUpperCase())} /></div>
               </li>
             );
           })}
