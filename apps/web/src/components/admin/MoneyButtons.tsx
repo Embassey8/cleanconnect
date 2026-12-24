@@ -66,7 +66,7 @@ export function RunJobsButton() {
   return (
     <div className="space-y-1">
       <button disabled={pending} onClick={() => start(async () => { const r = await runJobs(); setMsg(r.error ?? r.summary); })}
-        className={`${base} border border-border bg-surface`}>
+        className={`${base} border border-border bg-surface max-sm:w-full`}>
         {pending ? "Running…" : "Run scheduled jobs now"}
       </button>
       {msg && <p role="status" className="text-sm text-text-2">{msg}</p>}
