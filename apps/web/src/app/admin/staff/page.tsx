@@ -35,7 +35,7 @@ async function Staff({ searchParams }: { searchParams: PageProps<"/admin/staff">
   const list = providers.filter((p) => (!area || areaOf(p).includes(area)) && (!svc || p.service === svc));
   const href = (a?: string, s?: string) => `/admin/staff${a || s ? `?${[a && `area=${encodeURIComponent(a)}`, s && `svc=${s}`].filter(Boolean).join("&")}` : ""}`;
   const chip = (on: boolean) => `flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] ${on ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`;
-  const tile = "flex flex-col gap-1 rounded-[14px] border border-border bg-surface p-4";
+  const tile = "flex flex-col gap-0.5 rounded-[14px] border border-border bg-surface p-3.5 sm:gap-1 sm:p-4";
   const open = providers.filter((p) => p.accepting_jobs).length;
 
   return (
@@ -86,7 +86,7 @@ async function Staff({ searchParams }: { searchParams: PageProps<"/admin/staff">
                   return (
                     <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-bg-admin py-3 last:border-0">
                       <span className="flex min-w-0 flex-col">
-                        <Link href={`/p/${p.slug}`} className="tap flex flex-wrap items-center gap-2 font-bold hover:text-primary">{p.display_name}{p.plan === "vip" && <span className="rounded-md bg-vip-bg px-1.5 py-0.5 text-[11px] font-extrabold text-vip">VIP</span>}</Link>
+                        <Link href={`/p/${p.slug}`} className="flex min-h-11 flex-wrap items-center gap-2 font-bold hover:text-primary">{p.display_name}{p.plan === "vip" && <span className="rounded-md bg-vip-bg px-1.5 py-0.5 text-[11px] font-extrabold text-vip">VIP</span>}</Link>
                         <span className="text-[13px] text-text-2"><span className="inline-flex items-center gap-1.5"><span className={`size-2 rounded-full ${s?.dot ?? "bg-muted"}`} />{s?.label ?? p.service}</span> · {p.type === "business" ? "Shop" : "Individual"} · {areaOf(p).join(", ")}</span>
                       </span>
                       <span className="flex items-center gap-3 text-xs">
@@ -105,13 +105,13 @@ async function Staff({ searchParams }: { searchParams: PageProps<"/admin/staff">
           <h2 id="emp-h" className="text-lg font-bold">Employees <span className="text-sm font-medium text-muted">· {(admins ?? []).length}</span></h2>
           <ul className="flex flex-col">
             {(admins ?? []).map((a) => (
-              <li key={a.id} className="flex items-center gap-3 border-b border-bg-admin py-3 last:border-0">
+              <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-bg-admin py-3 last:border-0">
                 <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-tint text-sm font-extrabold text-primary">{initials(a.name || a.email || "?")}</span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="flex flex-wrap items-center gap-2 font-bold">{a.name || "Unnamed"}{a.id === me?.id && <span className="rounded-md bg-bg-admin px-1.5 py-0.5 text-[11px] font-bold text-text-2">You</span>}</span>
-                  <span className="truncate text-[13px] text-muted">{a.email}</span>
+                  <span className="break-all text-[13px] text-muted">{a.email}</span>
                 </span>
-                <span className="shrink-0 rounded-full bg-bg px-2.5 py-1 text-xs font-bold text-text-2">{ROLE[a.admin_role ?? "super_admin"] ?? String(a.admin_role).replace(/_/g, " ")}</span>
+                <span className="shrink-0 rounded-full bg-bg px-2.5 py-1 text-xs font-bold text-text-2 max-sm:ml-[52px]">{ROLE[a.admin_role ?? "super_admin"] ?? String(a.admin_role).replace(/_/g, " ")}</span>
               </li>
             ))}
           </ul>
