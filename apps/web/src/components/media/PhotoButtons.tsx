@@ -26,7 +26,7 @@ export function SavePhotoButton({ mediaId, slug, saved }: { mediaId: string; slu
     <button type="button" aria-pressed={on} aria-label={on ? "Remove from saved" : "Save photo"} disabled={pending}
       onClick={() => start(async () => { const r = await toggleSavedPhoto(mediaId, slug); if (r.saved !== undefined) setOn(r.saved); })}
       className="absolute right-1 top-1 flex size-11 items-center justify-center rounded-full bg-surface/90 text-lg">
-      {on ? "♥" : "♡"}
+      <span key={String(on)} className={`inline-block ${on ? "pop text-danger" : ""}`}>{on ? "♥" : "♡"}</span>
     </button>
   );
 }
@@ -35,10 +35,10 @@ export function SaveProviderButton({ providerId, slug, saved }: { providerId: st
   const [on, setOn] = useState(saved);
   const [pending, start] = useTransition();
   return (
-    <button type="button" aria-pressed={on} disabled={pending}
+    <button type="button" aria-pressed={on} aria-busy={pending} disabled={pending}
       onClick={() => start(async () => { const r = await toggleSavedProvider(providerId, slug); if (r.saved !== undefined) setOn(r.saved); })}
       className="min-h-11 rounded-input border border-border bg-surface px-5 text-sm font-bold hover:bg-primary-tint">
-      {on ? "♥ Saved" : "♡ Save provider"}
+      <span key={String(on)} className={`inline-block ${on ? "pop" : ""}`}>{on ? <><span className="text-danger">♥</span> Saved</> : "♡ Save provider"}</span>
     </button>
   );
 }

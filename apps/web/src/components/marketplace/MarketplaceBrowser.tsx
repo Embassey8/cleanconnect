@@ -66,10 +66,10 @@ export function MarketplaceBrowser({ rows, initialQuery }: { rows: ListingRow[];
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        <aside aria-label="Filters" className="self-start rounded-card border border-border bg-surface p-4">
+        <aside aria-label="Filters" className="stick self-start rounded-card border border-border bg-surface p-4">
           <input type="checkbox" id="filters-toggle" className="peer sr-only" />
           <label htmlFor="filters-toggle" className="flex min-h-11 cursor-pointer items-center justify-between font-extrabold peer-focus-visible:outline lg:hidden">
-            Filters <span aria-hidden="true">▾</span>
+            Filters <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#4F5E58" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="chev"><path d="M5 7.5l5 5 5-5" /></svg>
           </label>
           <div className="hidden space-y-5 pt-4 peer-checked:block lg:block lg:pt-0">
             <div className="flex items-center justify-between">
@@ -115,13 +115,13 @@ export function MarketplaceBrowser({ rows, initialQuery }: { rows: ListingRow[];
           {view.items.length === 0 ? <p className="rounded-card bg-surface p-6 text-muted">No providers match. Try widening your filters.</p> : (
             <ul className="space-y-4">
               {view.items.map((r, i) => (
-                <li key={r.id} className={`flex flex-wrap items-center gap-4 rounded-[18px] border bg-surface p-5 ${r.plan === "vip" ? "border-vip-border" : "border-border"}`}>
+                <li key={r.id} className={`lift reveal flex flex-wrap items-center gap-4 rounded-[18px] border bg-surface p-5 ${r.plan === "vip" ? "border-vip-border" : "border-border"}`}>
                   <span className={`flex size-14 shrink-0 items-center justify-center rounded-full text-lg font-extrabold ${TINTS[i % TINTS.length]}`}>{r.display_name.slice(0, 1).toUpperCase()}</span>
                   <div className="flex min-w-[220px] flex-1 flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-lg font-bold"><Link href={`/p/${r.slug}`} className="hover:text-primary">{r.display_name}</Link></h3>
                       {r.plan === "vip"
-                        ? <span className="rounded-md bg-vip-bg px-2 py-1 text-[11px] font-extrabold tracking-wide text-vip">VIP · SPONSORED</span>
+                        ? <span className="vip-shine rounded-md px-2 py-1 text-[11px] font-extrabold tracking-wide text-vip">VIP · SPONSORED</span>
                         : r.checks.length > 0 && <span className="rounded-md bg-primary-tint px-2 py-1 text-[11px] font-bold text-primary">✓ Verified</span>}
                     </div>
                     <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-2">

@@ -37,16 +37,22 @@ export async function WalletView({ heldLabel = "On hold for orders" }: { heldLab
   const identityOk = !needsIdentity || idCheck?.status === "verified";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PaymentNotice />
-      <section className="grid grid-cols-2 gap-3">
-        <div className="rounded-card border border-border bg-surface p-4">
-          <p className="text-sm text-muted">Available</p>
-          <p className="text-2xl font-extrabold">{formatNaira(available)}</p>
+      <section aria-label="Balances" className="num grid gap-3 sm:grid-cols-[1.3fr_1fr]">
+        <div className="hero-bg on-dark relative overflow-hidden rounded-card p-5 text-white">
+          <div className="hero-glow -right-10 -top-10 size-[160px] bg-accent/12" aria-hidden="true" />
+          <p className="relative text-sm text-primary-tint">Available to {canFund ? "spend or withdraw" : "withdraw"}</p>
+          <p className="relative mt-1 text-[34px] font-extrabold leading-tight">{formatNaira(available)}</p>
+          {identityOk && <div className="relative mt-4 flex flex-wrap gap-2">
+            {canFund && <a href="#fund" className="tap flex min-h-11 items-center rounded-input bg-accent px-4 text-sm font-bold text-ink">Add money</a>}
+            <a href="#withdraw" className="tap flex min-h-11 items-center rounded-input border border-white/30 px-4 text-sm font-bold text-white hover:bg-white/10">Withdraw</a>
+          </div>}
         </div>
-        <div className="rounded-card border border-border bg-surface p-4">
+        <div className="flex flex-col justify-center rounded-card border border-border bg-surface p-5">
           <p className="text-sm text-muted">{heldLabel}</p>
-          <p className="text-2xl font-extrabold">{formatNaira(held)}</p>
+          <p className="mt-1 text-2xl font-extrabold">{formatNaira(held)}</p>
+          <p className="mt-1 text-xs text-muted">Not available yet. It moves to your balance when the order is confirmed.</p>
         </div>
       </section>
 
@@ -60,7 +66,9 @@ export async function WalletView({ heldLabel = "On hold for orders" }: { heldLab
         </section>
       )}
 
-      {identityOk && <div className={`grid gap-6 ${canFund ? "md:grid-cols-2" : ""}`}>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)] xl:items-start">
+      <div className="flex min-w-0 flex-col gap-6">
+      {identityOk && <div className="grid gap-6">
         {canFund && (
           <section id="fund" className="scroll-mt-4 rounded-card border border-border bg-surface p-4">
             <h2 className="mb-3 font-extrabold">Add money</h2>
@@ -76,7 +84,7 @@ export async function WalletView({ heldLabel = "On hold for orders" }: { heldLab
       {(payouts ?? []).length > 0 && (
         <section>
           <h2 className="mb-2 font-extrabold">Withdrawals</h2>
-          <ul className="space-y-2">
+          <ul className="num space-y-2">
             {(payouts ?? []).map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-border bg-surface p-3 text-sm">
                 <span>{formatNaira(p.amount)} to {p.bank_name} ····{p.account_last4}</span>
@@ -91,16 +99,22 @@ export async function WalletView({ heldLabel = "On hold for orders" }: { heldLab
           </ul>
         </section>
       )}
+      </div>
 
-      <section>
+      <section className="min-w-0">
         <h2 className="mb-2 font-extrabold">History</h2>
         {(entries ?? []).length === 0
           ? <p className="rounded-card bg-surface p-6 text-muted">No transactions yet.</p>
           : (
-            <ul className="divide-y divide-bg-admin rounded-card border border-border bg-surface">
+            <ul className="num divide-y divide-bg-admin rounded-card border border-border bg-surface">
               {(entries ?? []).map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                  <span>{LEDGER_KIND_LABEL[e.kind as LedgerKind] ?? e.kind}<span className="ml-2 text-muted">{formatWhen(e.created_at)}</span></span>
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span aria-hidden="true" className={`flex size-8 shrink-0 items-center justify-center rounded-full ${e.amount < 0 ? "bg-bg-admin text-text-2" : "bg-primary-tint text-primary"}`}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">{e.amount < 0 ? <path d="M7 17L17 7M9 7h8v8" /> : <path d="M17 7L7 17M15 17H7V9" />}</svg>
+                    </span>
+                    <span className="flex min-w-0 flex-col"><span className="font-semibold">{LEDGER_KIND_LABEL[e.kind as LedgerKind] ?? e.kind}</span><span className="text-xs text-muted">{formatWhen(e.created_at)}</span></span>
+                  </span>
                   <span className={`font-bold ${e.amount < 0 ? "text-text-2" : "text-primary"}`}>
                     {e.amount < 0 ? "−" : "+"}{formatNaira(Math.abs(e.amount))}
                   </span>
@@ -109,6 +123,7 @@ export async function WalletView({ heldLabel = "On hold for orders" }: { heldLab
             </ul>
           )}
       </section>
+      </div>
     </div>
   );
 }

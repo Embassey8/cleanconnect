@@ -1,3 +1,4 @@
+import { requiredChecks, type ProviderKind, type RegisterService } from "./validation";
 export type KycStatus = "verified" | "mismatch" | "failed" | "pending";
 
 /** Lower-case, strip punctuation and legal suffixes so "Sparkle Ltd." matches "SPARKLE LIMITED". */
@@ -47,4 +48,17 @@ export type CustomerIdKind = "nin" | "bvn";
 export function cleanIdNumber(input: string): string | null {
   const digits = input.replace(/[\s-]/g, "");
   return /^[0-9]{11}$/.test(digits) ? digits : null;
+}
+
+/**
+ * The checks that must be verified before a provider can be approved: the registration documents minus the selfie,
+ * which nothing captures yet. Mirrors public.provider_checks_pass in the database, which is what enforces it.
+ */
+export function approvalChecks(type: ProviderKind, service: RegisterService): ("cac" | "nin" | "bvn")[] {
+  return requiredChecks(type, service).filter((k) => k !== "selfie");
+}
+
+/** Approval checks that are not verified yet. Approval is refused while this is non-empty. */
+export function missingChecks(type: ProviderKind, service: RegisterService, checks: { kind: string; status: string }[]): ("cac" | "nin" | "bvn")[] {
+  return approvalChecks(type, service).filter((kind) => !checks.some((c) => c.kind === kind && c.status === "verified"));
 }

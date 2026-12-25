@@ -39,7 +39,7 @@ export default function CarWashPage() {
           ))}
         </ol>
         <Suspense fallback={<p className="text-muted">Loading…</p>}><Loader /></Suspense>
-        <p className="text-sm text-text-2">Run a car wash? <a href="/apply?kind=partner" className="font-semibold text-primary">Apply to become a partner</a>.</p>
+        <p className="text-sm text-text-2">Run a car wash? <a href="/apply?kind=partner" className="tap font-semibold text-primary">Apply to become a partner</a>.</p>
       </div>
     </PublicShell>
   );

@@ -8,7 +8,7 @@ async function Inner({ params }: { params: PageProps<"/account/orders/[id]">["pa
 
 export default function CustomerOrderPage(props: PageProps<"/account/orders/[id]">) {
   return (
-    <main className="mx-auto w-full max-w-2xl p-4 md:p-8">
+    <main className="mx-auto w-full max-w-5xl p-4 md:p-8">
       <Suspense fallback={<p className="text-muted">Loading…</p>}><Inner params={props.params} /></Suspense>
     </main>
   );

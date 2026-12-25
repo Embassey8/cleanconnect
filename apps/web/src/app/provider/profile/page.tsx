@@ -19,7 +19,7 @@ async function Profile() {
       <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5">
         <h2 className="text-lg font-extrabold">Your profile</h2>
         <NameForm name={p.display_name} />
-        {p.status === "approved" && <Link href={`/p/${p.slug}`} className="text-sm font-semibold text-primary">View your public profile →</Link>}
+        {p.status === "approved" && <Link href={`/p/${p.slug}`} className="tap text-sm font-semibold text-primary">View your public profile →</Link>}
       </section>
       <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5">
         <h2 className="text-lg font-extrabold">Verification</h2>

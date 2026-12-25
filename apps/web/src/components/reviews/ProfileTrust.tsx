@@ -94,7 +94,7 @@ export async function Reviews({ providerId, slug, withPhotos }: { providerId: st
                 {sum.distribution.map((d) => (
                   <li key={d.stars} className="flex items-center gap-2">
                     <span className="w-6">{d.stars}★</span>
-                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-bg-admin"><span className="block h-full bg-accent" style={{ width: `${d.percent}%` }} /></span>
+                    <span className="h-2 flex-1 overflow-hidden rounded-full bg-bg-admin"><span className="bar-fill block h-full bg-accent" style={{ width: `${d.percent}%` }} /></span>
                     <span className="w-6 text-right text-muted">{d.count}</span>
                   </li>
                 ))}
@@ -150,7 +150,7 @@ export function Policies({ laundry = false }: { laundry?: boolean }) {
         <div className={box}><strong>Cancellation</strong><br /><span className="text-text-2">{laundry ? "Cancel any time before the shop starts cleaning. Money held for the order goes back to your wallet." : "You can cancel before the provider accepts. Money held for the order goes back to your wallet."}</span></div>
         <div className={box}><strong>Problems</strong><br /><span className="text-text-2">Raise a ticket from your order and our team will step in.</span></div>
       </div>
-      <Link href="/support" className="mt-3 inline-block py-1.5 text-[13px] text-muted">Report this profile</Link>
+      <Link href="/support" className="tap mt-3 inline-block py-1.5 text-[13px] text-muted">Report this profile</Link>
     </section>
   );
 }

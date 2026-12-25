@@ -24,6 +24,10 @@ interface Row {
 const COLUMNS =
   "id, service, status, total, subtotal, surcharge, commission_rate, commission_amount, escrow_status, scheduled_at, created_at, accept_by, cleaning_type, is_express, notes, order_addresses(area, address), order_lines(kind, label, qty)";
 
+const END_CHIP: Partial<Record<OrderStatus, string>> = {
+  disputed: "bg-danger-bg text-danger", completed: "bg-primary-tint text-primary",
+  cancelled: "bg-bg-admin text-muted", declined: "bg-bg-admin text-muted", expired: "bg-bg-admin text-muted",
+};
 const chip = "rounded-lg bg-bg px-2.5 py-1.5 text-[13px]";
 const btnGhost = "flex min-h-11 items-center rounded-input border border-border bg-surface px-4 text-sm font-semibold";
 
@@ -94,14 +98,14 @@ function Featured({ o }: { o: Row }) {
 function Compact({ o, note }: { o: Row; note?: string }) {
   const addr = one(o.order_addresses);
   return (
-    <article className="flex flex-wrap items-center justify-between gap-3.5 rounded-2xl border border-border bg-surface p-5">
+    <article className={`reveal flex flex-wrap items-center justify-between gap-3.5 rounded-2xl border bg-surface p-4 sm:p-5 ${o.status === "disputed" ? "border-danger" : "border-border"}`}>
       <div className="flex min-w-0 flex-col gap-1">
         <Link href={`/provider/orders/${o.id}`} className="text-base font-bold hover:text-primary">{title(o)}</Link>
         <span className="text-sm text-muted">Customer · {addr?.area ?? "Area shown after you accept"} · {formatWhen(o.scheduled_at ?? o.created_at)}</span>
         {note && <span className="text-xs font-semibold text-warning">{note}</span>}
       </div>
       <span className="flex flex-wrap items-center gap-2">
-        <span className="mr-1.5 flex flex-col items-end"><span className="text-[17px] font-extrabold">{formatNaira(o.total)}</span><span className="text-[11px] text-muted">{STATUS_LABEL[o.status]}</span></span>
+        <span className="mr-1.5 flex flex-col items-end"><span className="text-[17px] font-extrabold">{formatNaira(o.total)}</span><span className={`mt-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold ${END_CHIP[o.status] ?? "bg-bg text-muted"}`}>{STATUS_LABEL[o.status]}</span></span>
         <Actions o={o} />
       </span>
     </article>

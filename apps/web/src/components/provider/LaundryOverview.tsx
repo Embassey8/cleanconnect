@@ -42,7 +42,8 @@ const serviceText = (o: Row) => [...new Set(laundryLines(o).map((l) => SVC_LABEL
 const tagRange = (o: Row) => {
   const t = laundryLines(o).map((l) => l.tag).filter((x): x is string => !!x);
   if (t.length === 0) return null;
-  const nums = t.flatMap((x) => x.split("–").map((n) => parseInt(n, 10)));
+  const nums = t.flatMap((x) => x.split(/[–-]/).map((n) => parseInt(n, 10))).filter((n) => Number.isFinite(n));
+  if (nums.length === 0) return null;
   const pad = (n: number) => String(n).padStart(4, "0");
   return `${pad(Math.min(...nums))}–${pad(Math.max(...nums))}`;
 };
@@ -68,7 +69,7 @@ function Card({ o, due, intakeHref }: { o: Row; due?: Date; intakeHref?: string 
       {o.status === "out_for_delivery" && <span className="text-xs font-semibold text-carwash">Out for delivery</span>}
       {o.status === "delivered" && <span className="text-xs font-semibold text-primary">Delivered, waiting for the customer to confirm</span>}
       {o.status === "ready" && <span className="text-xs text-muted">Ready, customer notified</span>}
-      <div className="flex flex-wrap gap-1.5 pt-1">
+      <div className="chip-row pt-1">
         {waitingPay ? <span className="text-xs font-bold text-warning">Waiting for the customer to pay</span>
           : o.status === "received" && intakeHref ? <Link href={intakeHref} className="flex min-h-11 items-center rounded-input bg-primary px-3.5 text-sm font-bold text-white">Count items</Link>
           : <ActionButtons orderId={o.id} actions={acts} />}
@@ -131,7 +132,7 @@ export async function LaundryOverview({ p, searchParams }: { p: OwnProvider; sea
   const prices: LaundryPriceList = {};
   for (const r of priceRows ?? []) (prices[r.item_id] ??= {})[r.service as LaundryService] = r.price;
   const svcChip = (id: string | undefined, label: string) => (
-    <Link key={label} href={id ? `/provider?svc=${id}` : "/provider"} className={`flex min-h-10 items-center rounded-lg px-3.5 text-[13px] ${svc === id ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`}>{label}</Link>
+    <Link key={label} href={id ? `/provider?svc=${id}` : "/provider"} className={`flex min-h-11 items-center rounded-lg px-3.5 text-[13px] ${svc === id ? "bg-primary font-bold text-white" : "border border-border bg-surface"}`}>{label}</Link>
   );
 
   return (
@@ -160,12 +161,12 @@ export async function LaundryOverview({ p, searchParams }: { p: OwnProvider; sea
           <h2 id="board-h" className="text-xl font-extrabold">Orders board</h2>
           <div className="flex flex-wrap gap-1.5">{svcChip(undefined, "All services")}{svcChip("dry", "Dry clean")}{svcChip("wash", "Wash only")}{svcChip("iron", "Ironing")}</div>
         </div>
-        <div className="overflow-x-auto pb-2">
-          <div className="grid min-w-[1180px] grid-cols-6 gap-3">
+        <div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
             {COLUMNS.map((col) => {
               const list = rows.filter((o) => col.statuses.includes(o.status));
               return (
-                <div key={col.id} className="flex flex-col gap-2.5 rounded-2xl bg-bg-admin p-2.5">
+                <div key={col.id} className={`${list.length === 0 ? "hidden lg:flex" : "flex"} flex-col gap-2.5 rounded-2xl bg-bg-admin p-2.5`}>
                   <span className="flex items-center justify-between px-1 text-[13px] font-bold">{col.label}<span className="rounded-full bg-surface px-2 py-0.5 text-xs">{list.length}</span></span>
                   {list.length === 0 ? <span className="px-1 py-3 text-xs text-muted">Nothing here</span> : list.map((o) => <Card key={o.id} o={o} due={dueOf(o)} intakeHref={`/provider?intake=${o.id}#intake`} />)}
                 </div>

@@ -32,7 +32,7 @@ export default function JoinPage() {
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 md:px-6">
           <div className="flex items-center gap-3"><Logo /><span className="rounded-md border border-border px-2 py-1 text-[13px] font-semibold text-muted">for Providers</span></div>
-          <span className="text-sm text-muted">Already registered? <Link href="/login?next=%2Fprovider" className="font-semibold text-primary">Log in</Link></span>
+          <span className="text-sm text-muted">Already registered? <Link href="/login?next=%2Fprovider" className="tap font-semibold text-primary">Log in</Link></span>
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-7 px-4 pb-16 pt-9 md:px-6">

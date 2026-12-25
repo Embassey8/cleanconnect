@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { addFinanceEntry, createTicket, replyTicket, submitApplication, type OpsState } from "@/app/ops/actions";
 
 const input = "min-h-11 w-full rounded-input border border-border bg-surface px-3 text-base";
@@ -69,34 +69,53 @@ export function TicketForm({ orders }: { orders: { id: string; label: string }[]
   );
 }
 
+const QUICK: { label: string; text: string }[] = [
+  { label: "Looking into it", text: "Thanks for getting in touch. We're looking into this now and will update you here shortly." },
+  { label: "Need details", text: "Thanks for reaching out. Could you share a few more details (the order reference, what happened and when) so we can help quickly?" },
+  { label: "Sorted", text: "This is now sorted on our side. Please check and let us know if anything still looks wrong." },
+  { label: "Wallet delay", text: "Bank transfers can take a few minutes to show. If your wallet hasn't updated within 30 minutes, reply with the transfer receipt and we'll credit it manually." },
+];
+
 export function ReplyForm({ ticketId, staff }: { ticketId: string; staff: boolean }) {
   const [state, action, pending] = useActionState<OpsState, FormData>(replyTicket.bind(null, ticketId), {});
+  const box = useRef<HTMLTextAreaElement>(null);
+  const fill = (t: string) => { if (box.current) { box.current.value = t; box.current.focus(); } };
   return (
     <form action={action} className="space-y-2">
-      <label className="sr-only" htmlFor="reply-body">Reply</label>
-      <textarea id="reply-body" name="body" rows={3} className={`${input} py-2`} required />
       {staff && (
-        <label className="flex min-h-11 items-center gap-2 text-sm">
-          <input type="checkbox" name="internal" /> Internal note (hidden from the customer)
-        </label>
+        <div className="chip-row" aria-label="Quick replies">
+          {QUICK.map((q) => <button key={q.label} type="button" onClick={() => fill(q.text)} className="min-h-11 whitespace-nowrap rounded-full border border-border bg-surface px-3.5 text-[13px] hover:bg-bg">{q.label}</button>)}
+        </div>
       )}
+      <label className="sr-only" htmlFor="reply-body">Reply</label>
+      <textarea id="reply-body" ref={box} name="body" rows={2} className={`${input} py-2`} required
+        onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) e.currentTarget.form?.requestSubmit(); }} />
       <Feedback s={state} />
-      <button disabled={pending} className={btn}>{pending ? "Sending…" : "Send"}</button>
+      <div className="flex items-center justify-between gap-3 sm:justify-start">
+        <button disabled={pending} className={btn}>{pending ? "Sending…" : "Send"}</button>
+        {staff && (
+          <label className="flex min-h-11 items-center gap-2 text-sm sm:order-first sm:mr-2">
+            <input type="checkbox" name="internal" /> <span><span className="sm:hidden">Internal note</span><span className="max-sm:hidden">Internal note (hidden from the customer)</span></span>
+          </label>
+        )}
+        <span className="hidden text-xs text-muted sm:inline">Ctrl/⌘ + Enter to send</span>
+      </div>
     </form>
   );
 }
 
 export function FinanceForm() {
   const [state, action, pending] = useActionState<OpsState, FormData>(addFinanceEntry, {});
+  const [kind, setKind] = useState<"expense" | "income">("expense");
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-2">
-      <select name="kind" className={input} aria-label="Type" defaultValue="expense">
+      <select name="kind" className={input} aria-label="Type" value={kind} onChange={(e) => setKind(e.target.value as "expense" | "income")}>
         <option value="expense">Expense</option><option value="income">Income</option>
       </select>
-      <select name="category" className={input} aria-label="Category" defaultValue="salaries">
-        <option value="salaries">Salaries</option><option value="marketing">Marketing</option>
-        <option value="payments">Payment fees</option><option value="operations">Operations</option>
-        <option value="advertising">Advertising income</option>
+      <select key={kind} name="category" className={input} aria-label="Category" defaultValue={kind === "income" ? "advertising" : "salaries"}>
+        {kind === "income"
+          ? <option value="advertising">Advertising income</option>
+          : <><option value="salaries">Salaries</option><option value="marketing">Marketing</option><option value="payments">Payment fees</option><option value="operations">Operations</option></>}
       </select>
       <input name="amount" inputMode="numeric" placeholder="Amount (₦)" aria-label="Amount" className={input} required />
       <input name="on" type="date" aria-label="Date" className={input} />

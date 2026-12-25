@@ -31,7 +31,7 @@ export function MobileMenu({ children }: { children: React.ReactNode }) {
         </svg>
       </button>
       {open && (
-        <div id={id} className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-border bg-surface px-4 pb-5 pt-2 shadow-lg">
+        <div id={id} className="menu-pop absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-border bg-surface px-4 pb-5 pt-2 shadow-lg">
           <nav aria-label="Mobile" className="flex flex-col">
             {NAV_LINKS.map((l) => {
               const active = l.href === "/" ? path === "/" : path === l.href || path.startsWith(`${l.href}/`);

@@ -13,13 +13,13 @@ export function AssignControl({ orderId, partners }: { orderId: string; partners
   const [error, setError] = useState<string>();
   if (partners.length === 0) return <p className="text-sm text-muted">No approved partners yet.</p>;
   return (
-    <div className="space-y-1">
-      <div className="flex gap-2">
+    <div className="w-full max-w-full space-y-1 sm:w-auto">
+      <div className="flex flex-wrap gap-2">
         <select value={partner} onChange={(e) => setPartner(e.target.value)} aria-label="Partner"
-          className="min-h-11 rounded-input border border-border bg-surface px-3 text-sm">
+          className="min-h-11 w-full min-w-0 max-w-full rounded-input border border-border bg-surface px-3 text-sm sm:w-auto sm:max-w-[22rem]">
           {partners.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
-        <button disabled={pending} onClick={() => start(async () => setError((await assignCarwash(orderId, partner)).error))} className={primary}>
+        <button disabled={pending} onClick={() => start(async () => setError((await assignCarwash(orderId, partner)).error))} className={`${primary} max-sm:w-full`}>
           Offer job
         </button>
       </div>
@@ -42,20 +42,22 @@ export function OfferButtons({ orderId }: { orderId: string }) {
   );
 }
 
-export function ApplicationButtons({ id, next, nextLabel }: { id: string; next: string | null; nextLabel: string }) {
+export function ApplicationButtons({ id, next, nextLabel, final }: { id: string; next: string | null; nextLabel: string; final?: boolean }) {
   const [pending, start] = useTransition();
   const [rejecting, setRejecting] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
   const run = (stage: string, r?: string) => start(async () => setError((await advanceApplication(id, stage, r)).error));
   return (
     <div className="space-y-2">
-      <div className="flex gap-2">
-        {next && <button disabled={pending} onClick={() => run(next)} className={primary}>{nextLabel}</button>}
-        <button disabled={pending} onClick={() => setRejecting((v) => !v)} className={ghost}>Reject</button>
+      <div className={`grid gap-2 sm:flex ${next ? "grid-cols-2" : ""}`}>
+        {next && <button disabled={pending} onClick={() => (final && !confirming ? (setConfirming(true), setRejecting(false)) : run(next))} className={primary}>{confirming ? "Yes, confirm" : nextLabel}</button>}
+        <button disabled={pending} onClick={() => { setRejecting((v) => !v); setConfirming(false); }} className={ghost}>Reject</button>
       </div>
+      {confirming && <p role="alert" className="rounded-input bg-warning-bg px-3 py-2 text-sm font-semibold text-warning">This is the final step and can&apos;t be undone here. {nextLabel}?</p>}
       {rejecting && (
-        <div className="flex gap-2">
+        <div className="grid gap-2 sm:flex">
           <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason" aria-label="Reason"
             className="min-h-11 flex-1 rounded-input border border-border px-3 text-sm" />
           <button disabled={pending || !reason.trim()} onClick={() => run("rejected", reason)} className={ghost}>Confirm</button>
@@ -85,6 +87,18 @@ export function TicketControls({ id, status, priority, me }: { id: string; statu
       </button>
       {error && <p role="alert" className="w-full text-sm text-danger">{error}</p>}
     </div>
+  );
+}
+
+export function ResolveButton({ id, resolved }: { id: string; resolved: boolean }) {
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string>();
+  return (
+    <>
+      <button disabled={pending} onClick={() => start(async () => setError((await updateTicket(id, resolved ? "open" : "resolved", null, null)).error))}
+        className={`${base} ${resolved ? "border border-border bg-surface" : "bg-primary text-white hover:bg-primary-hover"}`}>{pending ? "Saving…" : resolved ? "Reopen" : "Mark resolved"}</button>
+      {error && <span role="alert" className="w-full text-sm text-danger">{error}</span>}
+    </>
   );
 }
 

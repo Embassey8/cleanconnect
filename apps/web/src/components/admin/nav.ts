@@ -12,12 +12,14 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin/registrations", label: "Registrations & logins", title: "Registrations & logins", sub: "Sign-ups and account activity" },
   { href: "/admin/applications", label: "Job applications", title: "Job applications", sub: "Car wash partners and staff applicants" },
   { href: "/admin/staff", label: "Staff & locations", title: "Staff & locations", sub: "Employees and service providers by area" },
-  { href: "/admin/requests", label: "User requests", group: "OPERATIONS", badge: "requests", title: "User requests", sub: "Managed car wash requests waiting for a partner" },
+  { href: "/admin/orders", label: "All orders", group: "OPERATIONS", title: "Orders", sub: "Every order on the platform, newest first" },
+  { href: "/admin/requests", label: "User requests", badge: "requests", title: "User requests", sub: "Managed car wash requests waiting for a partner" },
   { href: "/admin/vip", label: "VIP calls", title: "VIP calls", sub: "Upgrades, renewals and promotion set-ups" },
   { href: "/admin/income", label: "Income & profit", group: "MONEY", title: "Income & profit", sub: "Revenue, payouts and how profit is calculated", period: true },
   { href: "/admin/payouts", label: "Payouts & disputes", title: "Payouts & disputes", sub: "Settle withdrawals and decide disputed orders" },
   { href: "/admin/support", label: "Support & help", group: "SUPPORT", badge: "tickets", title: "Support & help", sub: "Open tickets and live chat" },
   { href: "/admin/chat", label: "Chat", title: "Chat", sub: "Live conversations with customers and providers" },
+  { href: "/admin/settings", label: "Settings", group: "SYSTEM", title: "Settings", sub: "Platform rules and prices currently in force" },
 ];
 
 const SEARCH: AdminNavItem = { href: "/admin/search", label: "Search", title: "Search results", sub: "Users, providers and orders matching your search" };

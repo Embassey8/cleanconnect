@@ -61,7 +61,7 @@ export async function TeamCard() {
   const { count } = await supabase.from("provider_members").select("*", { count: "exact", head: true }).eq("provider_id", p.id);
   return (
     <section aria-labelledby="team-h" className={card}>
-      <div className="flex items-center justify-between"><h2 id="team-h" className="text-base font-extrabold">Team{count ? ` · ${count} ${p.service === "laundry" ? "staff" : "cleaner"}${count === 1 ? "" : "s"}` : ""}</h2><Link href="/provider/team" className="py-2 text-sm font-semibold text-primary">Manage</Link></div>
+      <div className="flex items-center justify-between"><h2 id="team-h" className="text-base font-extrabold">Team{count ? ` · ${count} ${p.service === "laundry" ? "staff" : "cleaner"}${count === 1 ? "" : "s"}` : ""}</h2><Link href="/provider/team" className="tap py-2 text-sm font-semibold text-primary">Manage</Link></div>
       {(data ?? []).length === 0 ? <p className="text-sm text-muted">Add your team so customers see who is coming.</p> : (data ?? []).map((m) => (
         <div key={m.id} className="flex justify-between text-sm"><span>{m.first_name}</span><span className={m.nin_verified ? "font-semibold text-primary" : "text-muted"}>{m.nin_verified ? "NIN verified" : "Verification pending"}</span></div>
       ))}
