@@ -3,6 +3,7 @@ import { PublicShell } from "@/components/shell/PublicShell";
 import { ApplyForm } from "@/components/ops/Forms";
 import { getSessionUser } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 async function Gate({ searchParams }: { searchParams: PageProps<"/apply">["searchParams"] }) {
   const { kind } = await searchParams;
@@ -20,5 +21,5 @@ async function Gate({ searchParams }: { searchParams: PageProps<"/apply">["searc
 }
 
 export default function ApplyPage(props: PageProps<"/apply">) {
-  return <PublicShell><Suspense fallback={<p className="text-muted">Loading…</p>}><Gate searchParams={props.searchParams} /></Suspense></PublicShell>;
+  return <PublicShell><Suspense fallback={<CleanLoader />}><Gate searchParams={props.searchParams} /></Suspense></PublicShell>;
 }

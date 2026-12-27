@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatWhen, timeAgo } from "@/lib/time";
 import { connection } from "next/server";
 import { DisputeButtons, PayoutButtons, RunJobsButton } from "@/components/admin/MoneyButtons";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const clock = () => Date.now();
 const ROLE: Record<string, string> = { provider: "Provider", partner: "Car wash partner", customer: "Customer" };
@@ -144,11 +145,11 @@ export default function PayoutsPage() {
       <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
         <section className={card} aria-labelledby="wd-h">
           <h2 id="wd-h" className="text-lg font-bold">Withdrawals to settle</h2>
-          <Suspense fallback={<p className="text-muted">Loading…</p>}><Payouts /></Suspense>
+          <Suspense fallback={<CleanLoader compact />}><Payouts /></Suspense>
         </section>
         <section className={card} aria-labelledby="dp-h">
           <h2 id="dp-h" className="text-lg font-bold">Disputed orders</h2>
-          <Suspense fallback={<p className="text-muted">Loading…</p>}><Disputes /></Suspense>
+          <Suspense fallback={<CleanLoader compact />}><Disputes /></Suspense>
         </section>
       </div>
       <section className={card} aria-labelledby="jobs-h">

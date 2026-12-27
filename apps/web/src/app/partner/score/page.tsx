@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { partnerScore, partnerTier, SCORE_WEIGHTS, TIER_THRESHOLDS, MIN_JOBS_FOR_TIER } from "@cleanconnect/shared";
 import { requireOwnPartner } from "@/lib/auth/partner";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 function Bar({ label, value, shown, weight }: { label: string; value: number | null; shown: string; weight: number }) {
   return (
@@ -50,7 +51,7 @@ export default function ScorePage() {
   return (
     <>
       <h1 className="text-[26px] font-extrabold">Partner score</h1>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Score /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Score /></Suspense>
     </>
   );
 }

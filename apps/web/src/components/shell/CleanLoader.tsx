@@ -2,9 +2,9 @@ const DIRT = ["left-[12%] top-[16%] h-[30px] w-[42px]", "left-[58%] top-[10%] si
 const FOAM = ["a left-[14%] top-[20%] size-[30px]", "a left-[62%] top-[24%] size-[24px]", "b left-[36%] top-[30%] size-[20px]", "b left-[16%] top-[58%] size-[28px]", "c left-[54%] top-[58%] size-[34px]", "c left-[76%] top-[70%] size-[22px]"];
 
 /** Loading screen: a sponge soaps a grimy window and a squeegee wipes it clean. CSS only, so it shows before any script runs. */
-export function CleanLoader() {
+export function CleanLoader({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="wipe flex min-h-[60vh] w-full flex-1 flex-col items-center justify-center gap-5 px-6 py-12" role="status" aria-busy="true">
+    <div className={`wipe flex w-full flex-1 flex-col items-center justify-center gap-5 px-6 ${compact ? "py-6" : "min-h-[60vh] py-12"}`} role="status" aria-busy="true">
       <span className="sr-only">Loading</span>
       <div className="relative h-[150px] w-[200px]" aria-hidden="true">
         <div className="wipe-glass">

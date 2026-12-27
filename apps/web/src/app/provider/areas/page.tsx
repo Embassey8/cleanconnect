@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { requireOwnProvider } from "@/lib/auth/provider";
 import { AvailabilityToggle } from "@/components/partner/PartnerControls";
 import { AreasForm } from "@/components/provider/ProviderForms";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const card = "flex max-w-2xl flex-col gap-3 rounded-2xl border border-border bg-surface p-5";
 
@@ -27,7 +28,7 @@ export default function AreasPage() {
   return (
     <>
       <h1 className="text-[26px] font-extrabold">Availability &amp; areas</h1>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Areas /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Areas /></Suspense>
     </>
   );
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth/session";
 import { timeAgo } from "@/lib/time";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const SVC: { id: string; label: string; dot: string }[] = [
   { id: "cleaning", label: "House cleaning", dot: "bg-primary" }, { id: "laundry", label: "Laundry", dot: "bg-[#6A3FA0]" }, { id: "carwash", label: "Car wash", dot: "bg-carwash" },
@@ -123,5 +124,5 @@ async function Staff({ searchParams }: { searchParams: PageProps<"/admin/staff">
 }
 
 export default function StaffPage(props: PageProps<"/admin/staff">) {
-  return <Suspense fallback={<p className="text-muted">Loading…</p>}><Staff searchParams={props.searchParams} /></Suspense>;
+  return <Suspense fallback={<CleanLoader />}><Staff searchParams={props.searchParams} /></Suspense>;
 }

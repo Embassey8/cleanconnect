@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { formatNaira } from "@cleanconnect/shared";
 import { createClient } from "@/lib/supabase/server";
 import { PACKAGE, VEHICLE } from "@/lib/partner-ui";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const pkgs = ["exterior", "full", "detailing"] as const;
 const vehs = ["saloon", "suv", "van", "pickup"] as const;
@@ -34,7 +35,7 @@ export default function RatesPage() {
   return (
     <>
       <h1 className="text-[26px] font-extrabold">Payout rates</h1>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Rates /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Rates /></Suspense>
     </>
   );
 }

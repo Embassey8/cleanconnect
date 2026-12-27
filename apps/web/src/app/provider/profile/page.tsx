@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireOwnProvider } from "@/lib/auth/provider";
 import { NameForm } from "@/components/provider/ProviderForms";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const KIND: Record<string, string> = { cac: "CAC registration", nin: "NIN", bvn: "BVN", selfie: "Face match" };
 const STATUS: Record<string, { text: string; cls: string }> = {
@@ -41,7 +42,7 @@ export default function ProfilePage() {
   return (
     <>
       <h1 className="text-[26px] font-extrabold">Profile &amp; verification</h1>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Profile /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Profile /></Suspense>
     </>
   );
 }

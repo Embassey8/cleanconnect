@@ -6,6 +6,7 @@ import { TicketForm } from "@/components/ops/Forms";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth/session";
 import { formatWhen } from "@/lib/time";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 async function Support() {
   const user = await getSessionUser();
@@ -43,5 +44,5 @@ async function Support() {
 }
 
 export default function SupportPage() {
-  return <PublicShell><Suspense fallback={<p className="text-muted">Loading…</p>}><Support /></Suspense></PublicShell>;
+  return <PublicShell><Suspense fallback={<CleanLoader />}><Support /></Suspense></PublicShell>;
 }

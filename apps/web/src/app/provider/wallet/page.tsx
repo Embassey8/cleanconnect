@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireOwnProvider } from "@/lib/auth/provider";
 import { formatWhen } from "@/lib/time";
 import { WalletView } from "@/components/wallet/WalletView";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 async function Earnings() {
   const p = await requireOwnProvider();
@@ -38,7 +39,7 @@ export default function ProviderWallet() {
     <div className="max-w-5xl">
       <h1 className="mb-6 text-2xl font-extrabold">Earnings &amp; wallet</h1>
       <Suspense fallback={null}><Earnings /></Suspense>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><WalletView /></Suspense>
+      <Suspense fallback={<CleanLoader />}><WalletView /></Suspense>
     </div>
   );
 }

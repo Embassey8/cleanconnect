@@ -10,6 +10,7 @@ import { ThreadEffects } from "@/components/messages/ThreadEffects";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth/session";
 import { clockTime, dayKey, dayLabel } from "@/lib/time";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const CHECK: Record<string, string> = { cac: "CAC", nin: "NIN", bvn: "BVN" };
 const QUOTE_STATUS: Record<string, string> = { accepted: "Accepted", declined: "Declined", open: "Waiting for your answer" };
@@ -105,7 +106,7 @@ async function Page({ params }: { params: PageProps<"/messages/[threadId]">["par
   const { threadId } = await params;
   return (
     <MessagesShell activeId={threadId}>
-      <Suspense fallback={<p className="p-6 text-muted">Loading…</p>}><Thread threadId={threadId} /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Thread threadId={threadId} /></Suspense>
     </MessagesShell>
   );
 }
@@ -113,7 +114,7 @@ async function Page({ params }: { params: PageProps<"/messages/[threadId]">["par
 export default function ThreadPage(props: PageProps<"/messages/[threadId]">) {
   return (
     <PublicShell>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Page params={props.params} /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Page params={props.params} /></Suspense>
     </PublicShell>
   );
 }

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatWhen, timeAgo } from "@/lib/time";
 import { signedDocumentUrl } from "@/lib/kyc-documents";
 import { ApplicationButtons } from "@/components/ops/Buttons";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const NEXT_LABEL: Record<string, string> = { inspection: "Book site inspection", interview: "Move to interview", offer: "Make offer", approved: "Approve as partner", hired: "Mark hired" };
 const STAGE_LABEL: Record<string, string> = { applied: "Applied", inspection: "Inspection", interview: "Interview", offer: "Offer", approved: "Approved", hired: "Hired", rejected: "Rejected" };
@@ -138,5 +139,5 @@ async function Applications({ searchParams }: { searchParams: PageProps<"/admin/
 }
 
 export default function ApplicationsPage(props: PageProps<"/admin/applications">) {
-  return <Suspense fallback={<p className="text-muted">Loading…</p>}><Applications searchParams={props.searchParams} /></Suspense>;
+  return <Suspense fallback={<CleanLoader />}><Applications searchParams={props.searchParams} /></Suspense>;
 }

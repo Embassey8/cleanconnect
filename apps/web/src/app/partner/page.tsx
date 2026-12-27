@@ -10,6 +10,7 @@ import { OfferButtons } from "@/components/ops/Buttons";
 import { ActionButtons } from "@/components/orders/ActionButtons";
 import { OrderMedia } from "@/components/media/OrderMedia";
 import { AvailabilityToggle, Countdown } from "@/components/partner/PartnerControls";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const STEPS = ["Arrived", "Condition checked", "Washing", "Customer sign-off"];
 const STEP_AT: Partial<Record<OrderStatus, number>> = { assigned: 0, en_route: 0, arrived: 1, condition_checked: 2, washing: 2, awaiting_signoff: 3 };
@@ -120,5 +121,5 @@ async function Jobs() {
 }
 
 export default function PartnerHome() {
-  return <Suspense fallback={<p className="text-muted">Loading…</p>}><Jobs /></Suspense>;
+  return <Suspense fallback={<CleanLoader />}><Jobs /></Suspense>;
 }

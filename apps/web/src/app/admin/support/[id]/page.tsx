@@ -9,6 +9,7 @@ import { ReplyForm } from "@/components/ops/Forms";
 import { TicketControls } from "@/components/ops/Buttons";
 import { PRIO_PILL, ROLE_LABEL, STATUS_PILL } from "@/components/admin/TicketList";
 import { ESCROW_PILL, statusPill } from "@/components/admin/orderUi";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
 const card = "rounded-2xl border border-border bg-surface p-5";
@@ -124,5 +125,5 @@ async function Inner({ params }: { params: PageProps<"/admin/support/[id]">["par
 }
 
 export default function AdminTicket(props: PageProps<"/admin/support/[id]">) {
-  return <Suspense fallback={<p className="text-muted">Loading…</p>}><Inner params={props.params} /></Suspense>;
+  return <Suspense fallback={<CleanLoader />}><Inner params={props.params} /></Suspense>;
 }

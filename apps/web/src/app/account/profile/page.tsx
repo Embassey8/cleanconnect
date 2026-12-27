@@ -4,6 +4,7 @@ import { PublicShell } from "@/components/shell/PublicShell";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth/session";
 import { ProfileForm } from "./ProfileForm";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 async function Loader() {
   const user = (await getSessionUser())!;
@@ -18,7 +19,7 @@ export default function EditProfile() {
       <div className="mx-auto max-w-md">
         <Link href="/account" className="tap text-sm font-semibold text-primary">← My account</Link>
         <h1 className="mb-6 mt-2 text-2xl font-extrabold">Edit profile</h1>
-        <Suspense fallback={<p className="text-muted">Loading…</p>}><Loader /></Suspense>
+        <Suspense fallback={<CleanLoader />}><Loader /></Suspense>
       </div>
     </PublicShell>
   );

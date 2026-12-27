@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { formatWhen, timeAgo } from "@/lib/time";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const ROLES: { id: string; label: string; cls: string }[] = [
   { id: "customer", label: "Customers", cls: "bg-bg-admin text-text-2" }, { id: "provider", label: "Providers", cls: "bg-primary-tint text-primary" },
@@ -143,5 +144,5 @@ async function Users({ searchParams }: { searchParams: PageProps<"/admin/registr
 }
 
 export default function Registrations(props: PageProps<"/admin/registrations">) {
-  return <Suspense fallback={<p className="text-muted">Loading…</p>}><Users searchParams={props.searchParams} /></Suspense>;
+  return <Suspense fallback={<CleanLoader />}><Users searchParams={props.searchParams} /></Suspense>;
 }

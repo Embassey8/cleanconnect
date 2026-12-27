@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { ChatPanel } from "@/components/admin/sections";
 import { TicketList } from "@/components/admin/TicketList";
 import { getSessionUser } from "@/lib/auth/session";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 async function List({ searchParams }: { searchParams: PageProps<"/admin/support">["searchParams"] }) {
   const sp = await searchParams;
@@ -12,8 +13,8 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/support"
 export default function AdminSupport(props: PageProps<"/admin/support">) {
   return (
     <div className="flex flex-wrap items-start gap-5">
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><List searchParams={props.searchParams} /></Suspense>
-      <div className="hidden min-w-0 flex-[2_1_320px] md:flex [&>section]:flex-1"><Suspense fallback={<p className="text-muted">Loading…</p>}><ChatPanel /></Suspense></div>
+      <Suspense fallback={<CleanLoader compact />}><List searchParams={props.searchParams} /></Suspense>
+      <div className="hidden min-w-0 flex-[2_1_320px] md:flex [&>section]:flex-1"><Suspense fallback={<CleanLoader compact />}><ChatPanel /></Suspense></div>
     </div>
   );
 }

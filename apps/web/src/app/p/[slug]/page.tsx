@@ -11,6 +11,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import Link from "next/link";
 import { Gallery, Policies, Reviews, Team, loadStats } from "@/components/reviews/ProfileTrust";
 import { SaveProviderButton } from "@/components/media/PhotoButtons";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const BADGE: Record<string, string> = { cac: "CAC verified", nin: "NIN verified", bvn: "BVN verified" };
 
@@ -85,7 +86,7 @@ function ProfileView({ p, verified, stats, saved, withPhotos }: {
           <Policies laundry={laundry} />
         </div>
         <div className="w-full min-w-0 flex-[1_1_24rem] lg:max-w-[28.75rem]">
-          <Suspense fallback={<p className="text-muted">Loading prices…</p>}>
+          <Suspense fallback={<CleanLoader compact />}>
             {laundry ? <LaundryPrices providerId={p.id} slug={p.slug} name={p.display_name} /> : <CleaningPrices providerId={p.id} slug={p.slug} name={p.display_name} />}
           </Suspense>
         </div>
@@ -149,7 +150,7 @@ async function CleaningPrices({ providerId, slug, name }: { providerId: string; 
 export default function ProviderProfilePage(props: PageProps<"/p/[slug]">) {
   return (
     <PublicShell>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Profile params={props.params} searchParams={props.searchParams} /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Profile params={props.params} searchParams={props.searchParams} /></Suspense>
     </PublicShell>
   );
 }

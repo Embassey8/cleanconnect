@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireOwnPartner } from "@/lib/auth/partner";
 import { clockTime, formatWhen, lagosDayRange } from "@/lib/time";
 import { ORDER_COLUMNS, jobTitle, one, statusChip, type PartnerOrder } from "@/lib/partner-ui";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const card = "flex flex-col gap-1 rounded-2xl border border-border bg-surface p-5";
 
@@ -50,7 +51,7 @@ export default function SchedulePage() {
   return (
     <>
       <h1 className="text-[26px] font-extrabold">Today&apos;s schedule</h1>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Schedule /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Schedule /></Suspense>
     </>
   );
 }

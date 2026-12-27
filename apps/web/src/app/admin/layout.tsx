@@ -4,6 +4,7 @@ import { AdminShell, type ShellInfo } from "@/components/admin/AdminShell";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth/session";
 import { recentMonths } from "@/lib/time";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 /** Loads the sidebar badge counts and the signed-in admin, then renders the console frame. */
 async function Frame({ children }: { children: React.ReactNode }) {
@@ -21,7 +22,7 @@ async function Frame({ children }: { children: React.ReactNode }) {
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <Guard roles={["admin"]}>
-      <Suspense fallback={<main className="p-8 text-muted">Loading…</main>}><Frame>{children}</Frame></Suspense>
+      <Suspense fallback={<main className="flex min-h-screen"><CleanLoader /></main>}><Frame>{children}</Frame></Suspense>
     </Guard>
   );
 }

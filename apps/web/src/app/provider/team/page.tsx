@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireOwnProvider } from "@/lib/auth/provider";
 import { AddMemberForm, RemoveMemberButton } from "@/components/provider/ProviderForms";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 async function Team() {
   const p = await requireOwnProvider();
@@ -32,7 +33,7 @@ export default function TeamPage() {
   return (
     <>
       <h1 className="text-[26px] font-extrabold">Team</h1>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Team /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Team /></Suspense>
     </>
   );
 }

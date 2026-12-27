@@ -5,6 +5,7 @@ import { Logo } from "@/components/shell/PublicShell";
 import { JoinForm } from "@/components/providers/JoinForm";
 import { getSessionUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 async function Gate() {
   const user = await getSessionUser();
@@ -40,7 +41,7 @@ export default function JoinPage() {
           <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Offer your services on CleanConnect</h1>
           <p className="text-base leading-relaxed text-muted">Register as a business or an individual. Once our team approves your verification, customers can find, message and book you.</p>
         </div>
-        <Suspense fallback={<p className="text-muted">Loading…</p>}><Gate /></Suspense>
+        <Suspense fallback={<CleanLoader />}><Gate /></Suspense>
       </main>
     </div>
   );

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireOwnProvider } from "@/lib/auth/provider";
 import { InlineLaundryPrices } from "@/components/provider/InlineLaundryPrices";
 import { CleaningEditor, type CleaningData } from "@/components/provider/CleaningEditor";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 async function Editor() {
   const p = await requireOwnProvider();
@@ -44,7 +45,7 @@ export default function ProviderPrices() {
   return (
     <>
       <h1 className="mb-1 text-[26px] font-extrabold">Prices</h1>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Editor /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Editor /></Suspense>
     </>
   );
 }

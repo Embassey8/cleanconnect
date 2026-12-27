@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireOwnProvider } from "@/lib/auth/provider";
 import { ReplyForm } from "@/components/reviews/ReviewForms";
 import { ReviewCard, Stars } from "@/components/reviews/ReviewStars";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 async function Reviews() {
   const p = await requireOwnProvider();
@@ -39,7 +40,7 @@ export default function ReviewsPage() {
   return (
     <>
       <h1 className="text-[26px] font-extrabold">Reviews</h1>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Reviews /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Reviews /></Suspense>
     </>
   );
 }

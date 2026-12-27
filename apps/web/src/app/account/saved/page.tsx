@@ -4,6 +4,7 @@ import { PHASE_LABEL, type MediaPhase } from "@cleanconnect/shared";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth/session";
 import { signedUrls } from "@/lib/media";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 async function Saved() {
   const user = await getSessionUser();
@@ -55,7 +56,7 @@ export default function SavedPage() {
     <main className="mx-auto w-full max-w-2xl p-4 md:p-8">
       <Link href="/account" className="text-sm font-semibold text-primary">← My account</Link>
       <h1 className="mb-6 mt-2 text-2xl font-extrabold">Saved</h1>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Saved /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Saved /></Suspense>
     </main>
   );
 }

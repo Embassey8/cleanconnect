@@ -4,6 +4,7 @@ import { formatNaira, orderRef, type OrderService, type OrderStatus } from "@cle
 import { createClient } from "@/lib/supabase/server";
 import { formatWhen } from "@/lib/time";
 import { ESCROW_PILL, ORDER_GROUPS, orderGroup, statusPill, type OrderGroup } from "@/components/admin/orderUi";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const SERVICES: { id: OrderService; label: string }[] = [{ id: "cleaning", label: "Cleaning" }, { id: "laundry", label: "Laundry" }, { id: "carwash", label: "Car wash" }];
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
@@ -97,5 +98,5 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/orders
 }
 
 export default function AdminOrdersPage(props: PageProps<"/admin/orders">) {
-  return <Suspense fallback={<p className="text-muted">Loading…</p>}><Orders searchParams={props.searchParams} /></Suspense>;
+  return <Suspense fallback={<CleanLoader />}><Orders searchParams={props.searchParams} /></Suspense>;
 }

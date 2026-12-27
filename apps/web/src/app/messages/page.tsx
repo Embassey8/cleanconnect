@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { PublicShell } from "@/components/shell/PublicShell";
 import { MessagesShell } from "@/components/messages/MessagesShell";
 import { getSessionUser } from "@/lib/auth/session";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 async function Inbox() {
   if (!(await getSessionUser())) redirect("/login?next=%2Fmessages");
@@ -19,7 +20,7 @@ async function Inbox() {
 export default function MessagesPage() {
   return (
     <PublicShell>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Inbox /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Inbox /></Suspense>
     </PublicShell>
   );
 }

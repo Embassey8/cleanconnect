@@ -4,6 +4,7 @@ import { CarWashForm } from "@/components/booking/CarWashForm";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth/session";
 import { lagosToday } from "@/lib/time";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const STEPS = ["You send a request", "We assign a hand-picked partner", "Track it and pay from your wallet"];
 
@@ -38,7 +39,7 @@ export default function CarWashPage() {
             </li>
           ))}
         </ol>
-        <Suspense fallback={<p className="text-muted">Loading…</p>}><Loader /></Suspense>
+        <Suspense fallback={<CleanLoader />}><Loader /></Suspense>
         <p className="text-sm text-text-2">Run a car wash? <a href="/apply?kind=partner" className="tap font-semibold text-primary">Apply to become a partner</a>.</p>
       </div>
     </PublicShell>

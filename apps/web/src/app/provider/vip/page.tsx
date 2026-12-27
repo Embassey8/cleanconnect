@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireOwnProvider } from "@/lib/auth/provider";
 import { formatWhen } from "@/lib/time";
 import { VipButtons } from "@/components/wallet/VipButtons";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const PERKS = [
   "Top placement in search results",
@@ -44,5 +45,5 @@ async function Vip() {
 }
 
 export default function ProviderVip() {
-  return <Suspense fallback={<p className="text-muted">Loading…</p>}><Vip /></Suspense>;
+  return <Suspense fallback={<CleanLoader />}><Vip /></Suspense>;
 }

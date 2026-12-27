@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { ApprovalsSection } from "@/components/admin/sections";
 import { createClient } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/time";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const SVC: Record<string, string> = { cleaning: "House cleaning", laundry: "Laundry", carwash: "Car wash" };
 
@@ -39,7 +40,7 @@ export default function ApprovalsPage(props: PageProps<"/admin/approvals">) {
   return (
     <>
       <p className="-mt-2 text-sm text-text-2">Providers are hidden from customers until their identity checks pass and you approve them. Shops are checked by hand against the CAC register for now.</p>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Inner searchParams={props.searchParams} /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Inner searchParams={props.searchParams} /></Suspense>
       <Suspense fallback={null}><Reviewed /></Suspense>
     </>
   );
