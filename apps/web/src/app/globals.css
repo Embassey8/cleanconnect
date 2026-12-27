@@ -261,3 +261,34 @@ a[aria-current="page"] .tab-carwash { background: var(--color-carwash-bg); trans
 @media (min-width: 1024px) { .stick { position: sticky; top: var(--stick-top, 5.5rem); align-self: flex-start; } }
 table tbody tr { transition: background-color .12s; }
 table tbody tr:hover { background: rgb(16 32 27 / .03); }
+
+/* Loading screen: window wipe. The resting styles are the clean window, which is what reduced motion shows. */
+.wipe { animation: wipe-in .3s ease .12s both; }
+.wipe-glass { position: absolute; inset: 0; overflow: hidden; border-radius: 22px; border: 6px solid var(--color-primary);
+  background: linear-gradient(135deg, var(--color-surface), var(--color-primary-tint)); box-shadow: 0 18px 36px -20px rgb(16 32 27 / .45); }
+.wipe-bar { position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; margin-left: -2px; background: var(--color-primary); opacity: .25; }
+.wipe-dirt { position: absolute; inset: 0; background: rgb(122 75 0 / .14); clip-path: inset(0 0 0 100%); animation: wipe-dirt 2.4s cubic-bezier(.6,0,.3,1) infinite; }
+.wipe-dirt i { position: absolute; border-radius: 9999px; background: rgb(122 75 0 / .3); filter: blur(3px); }
+.wipe-dirt i:nth-child(1) { left: 12%; top: 16%; width: 42px; height: 30px; }
+.wipe-dirt i:nth-child(2) { left: 58%; top: 10%; width: 26px; height: 26px; }
+.wipe-dirt i:nth-child(3) { left: 40%; top: 48%; width: 34px; height: 22px; }
+.wipe-dirt i:nth-child(4) { left: 72%; top: 62%; width: 36px; height: 28px; }
+.wipe-dirt i:nth-child(5) { left: 8%;  top: 68%; width: 22px; height: 18px; }
+.wipe-tool { position: absolute; top: -4px; bottom: -4px; left: 108%; width: 10px; margin-left: -5px; border-radius: 6px; background: var(--color-ink); animation: wipe-tool 2.4s cubic-bezier(.6,0,.3,1) infinite; }
+.wipe-tool i { position: absolute; top: 50%; left: 10px; width: 38px; height: 10px; margin-top: -5px; border-radius: 6px; background: var(--color-accent); }
+.wipe-spark { position: absolute; color: var(--color-accent); animation: wipe-spark 2.4s ease infinite both; }
+.wipe-bubble { position: absolute; bottom: -6px; width: 18px; height: 18px; border-radius: 9999px; border: 1.5px solid var(--color-primary);
+  background: radial-gradient(circle at 32% 30%, #fff 18%, rgb(11 107 87 / .12) 60%); opacity: 0; animation: wipe-bubble 2.8s ease-in infinite; }
+.wipe-bubble:nth-of-type(1) { left: -14px; }
+.wipe-bubble:nth-of-type(2) { left: 6px; width: 10px; height: 10px; animation-delay: .9s; }
+.wipe-bubble:nth-of-type(3) { right: -16px; width: 24px; height: 24px; animation-delay: .5s; }
+.wipe-bubble:nth-of-type(4) { right: 8px; width: 12px; height: 12px; animation-delay: 1.6s; }
+.wipe-word { position: absolute; inset: 0; opacity: 0; animation: wipe-word 7.2s ease infinite; }
+.wipe-word:first-child { opacity: 1; animation-name: wipe-word-first; }
+@keyframes wipe-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes wipe-dirt { 0% { clip-path: inset(0); opacity: 0; } 12% { clip-path: inset(0); opacity: 1; } 62%, 100% { clip-path: inset(0 0 0 100%); opacity: 1; } }
+@keyframes wipe-tool { 0%, 12% { left: 0%; } 62%, 100% { left: 108%; } }
+@keyframes wipe-spark { 0%, 55% { opacity: 0; transform: scale(.2) rotate(-40deg); } 72% { opacity: 1; transform: scale(1.15) rotate(0); } 86% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.6); } }
+@keyframes wipe-bubble { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(6px,-150px) scale(1.1); opacity: 0; } }
+@keyframes wipe-word-first { 0%, 28% { opacity: 1; } 33%, 95% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes wipe-word { 0% { opacity: 0; } 5%, 28% { opacity: 1; } 33%, 100% { opacity: 0; } }
