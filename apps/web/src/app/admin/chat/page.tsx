@@ -7,6 +7,7 @@ import { ReplyForm } from "@/components/ops/Forms";
 import { ResolveButton } from "@/components/ops/Buttons";
 import { ScrollToEnd } from "@/components/admin/ScrollToEnd";
 import { PRIO_PILL, ROLE_LABEL, STATUS_PILL } from "@/components/admin/TicketList";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
 
@@ -135,5 +136,5 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/admin/chat">[
 }
 
 export default function AdminChat(props: PageProps<"/admin/chat">) {
-  return <Suspense fallback={<p className="text-muted">Loading…</p>}><Inbox searchParams={props.searchParams} /></Suspense>;
+  return <Suspense fallback={<CleanLoader />}><Inbox searchParams={props.searchParams} /></Suspense>;
 }

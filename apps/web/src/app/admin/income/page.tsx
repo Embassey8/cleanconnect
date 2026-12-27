@@ -6,9 +6,10 @@ import { createClient } from "@/lib/supabase/server";
 import { FinanceForm } from "@/components/ops/Forms";
 import { SettleButton } from "@/components/ops/Buttons";
 import { formatWhen, pickMonth } from "@/lib/time";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const card = "flex flex-col gap-3 rounded-2xl border border-border bg-surface p-[22px]";
-const wait = <p className="rounded-2xl bg-surface p-6 text-muted">Loading…</p>;
+const wait = <CleanLoader compact />;
 
 async function Entries({ month }: { month: string }) {
   const supabase = await createClient();

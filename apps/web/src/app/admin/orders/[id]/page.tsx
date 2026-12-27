@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatWhen } from "@/lib/time";
 import { DisputeButtons } from "@/components/admin/MoneyButtons";
 import { ESCROW_PILL, adminLabel, statusPill } from "@/components/admin/orderUi";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
 const card = "rounded-2xl border border-border bg-surface p-5";
@@ -153,5 +154,5 @@ async function Detail({ params }: { params: PageProps<"/admin/orders/[id]">["par
 }
 
 export default function AdminOrderPage(props: PageProps<"/admin/orders/[id]">) {
-  return <Suspense fallback={<p className="text-muted">Loading…</p>}><Detail params={props.params} /></Suspense>;
+  return <Suspense fallback={<CleanLoader />}><Detail params={props.params} /></Suspense>;
 }

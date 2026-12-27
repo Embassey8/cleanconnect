@@ -10,6 +10,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { signOut } from "@/app/login/actions";
 import { formatWhen } from "@/lib/time";
 import { IdentityCard } from "@/components/wallet/IdentityCard";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const SERVICE_STYLE: Record<OrderService, { bg: string; stroke: string; icon: React.ReactNode }> = {
   cleaning: { bg: "bg-primary-tint", stroke: "#0B6B57", icon: <><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /></> },
@@ -256,7 +257,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
 export default function AccountPage(props: PageProps<"/account">) {
   return (
     <PublicShell>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Account searchParams={props.searchParams} /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Account searchParams={props.searchParams} /></Suspense>
     </PublicShell>
   );
 }

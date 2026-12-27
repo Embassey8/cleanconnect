@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { formatNaira } from "@cleanconnect/shared";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth/session";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const card = "flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-[22px]";
 const PKG: Record<string, string> = { exterior: "Exterior", full: "Full", interior: "Interior", detailing: "Detailing" };
@@ -100,5 +101,5 @@ async function Settings() {
 }
 
 export default function AdminSettings() {
-  return <Suspense fallback={<p className="text-muted">Loading…</p>}><Settings /></Suspense>;
+  return <Suspense fallback={<CleanLoader />}><Settings /></Suspense>;
 }

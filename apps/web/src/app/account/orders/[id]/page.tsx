@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { OrderView } from "@/components/orders/OrderView";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 async function Inner({ params }: { params: PageProps<"/account/orders/[id]">["params"] }) {
   const { id } = await params;
@@ -9,7 +10,7 @@ async function Inner({ params }: { params: PageProps<"/account/orders/[id]">["pa
 export default function CustomerOrderPage(props: PageProps<"/account/orders/[id]">) {
   return (
     <main className="mx-auto w-full max-w-5xl p-4 md:p-8">
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Inner params={props.params} /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Inner params={props.params} /></Suspense>
     </main>
   );
 }

@@ -2,8 +2,9 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ActivitySection, AttentionStrip, ApprovalsSection, ChatPanel, FinanceSection, JobsSection, Kpis, LocationsSection, RequestsSection, SupportSection, VipSection } from "@/components/admin/sections";
 import { pickMonth } from "@/lib/time";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
-const wait = <p className="rounded-2xl bg-surface p-6 text-muted">Loading…</p>;
+const wait = <CleanLoader compact />;
 
 async function Overview({ searchParams }: { searchParams: PageProps<"/admin/overview">["searchParams"] }) {
   await connection(); // month picking reads the clock

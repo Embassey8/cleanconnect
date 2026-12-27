@@ -5,6 +5,7 @@ import { VerifyIdentityForm } from "@/components/wallet/WalletForms";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth/session";
 import { formatWhen } from "@/lib/time";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 async function Loader() {
   const user = (await getSessionUser())!;
@@ -66,7 +67,7 @@ export default function VerifyPage() {
       <div className="mx-auto max-w-md">
         <Link href="/account" className="tap text-sm font-semibold text-primary">← My account</Link>
         <h1 className="mb-6 mt-2 text-2xl font-extrabold">Identity verification</h1>
-        <Suspense fallback={<p className="text-muted">Loading…</p>}><Loader /></Suspense>
+        <Suspense fallback={<CleanLoader />}><Loader /></Suspense>
       </div>
     </PublicShell>
   );

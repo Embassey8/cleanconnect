@@ -4,6 +4,7 @@ import type { ListingRow } from "@cleanconnect/shared";
 import { PublicShell } from "@/components/shell/PublicShell";
 import { MarketplaceBrowser } from "@/components/marketplace/MarketplaceBrowser";
 import { createClient } from "@/lib/supabase/server";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const BADGE: Record<string, string> = { cac: "CAC", nin: "NIN", bvn: "BVN" };
 
@@ -42,7 +43,7 @@ async function Loader({ searchParams }: { searchParams: PageProps<"/marketplace"
 export default function Marketplace(props: PageProps<"/marketplace">) {
   return (
     <PublicShell>
-      <Suspense fallback={<p className="text-muted">Loading…</p>}><Loader searchParams={props.searchParams} /></Suspense>
+      <Suspense fallback={<CleanLoader />}><Loader searchParams={props.searchParams} /></Suspense>
     </PublicShell>
   );
 }

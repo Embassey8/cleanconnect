@@ -9,6 +9,7 @@ import { AvailabilityToggle } from "@/components/partner/PartnerControls";
 import { TabOrders } from "@/components/provider/OrderCards";
 import { PricesCard, TeamCard, VipCard, WithdrawCard } from "@/components/provider/SideCards";
 import { LaundryOverview } from "@/components/provider/LaundryOverview";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const BANNER = {
   pending: ["bg-warning-bg text-warning", "Your verification is being reviewed. You'll be visible to customers once approved."],
@@ -127,5 +128,5 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/provider">
 }
 
 export default function ProviderHome(props: PageProps<"/provider">) {
-  return <Suspense fallback={<p className="text-muted">Loading…</p>}><Overview searchParams={props.searchParams} /></Suspense>;
+  return <Suspense fallback={<CleanLoader />}><Overview searchParams={props.searchParams} /></Suspense>;
 }

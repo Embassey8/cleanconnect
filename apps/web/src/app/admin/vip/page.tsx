@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { formatNaira } from "@cleanconnect/shared";
 import { createClient } from "@/lib/supabase/server";
 import { formatWhen } from "@/lib/time";
+import { CleanLoader } from "@/components/shell/CleanLoader";
 
 const SVC: Record<string, string> = { cleaning: "House cleaning", laundry: "Laundry", carwash: "Car wash" };
 const clock = () => Date.now();
@@ -84,5 +85,5 @@ async function Vip() {
 }
 
 export default function AdminVip() {
-  return <Suspense fallback={<p className="text-muted">Loading…</p>}><Vip /></Suspense>;
+  return <Suspense fallback={<CleanLoader />}><Vip /></Suspense>;
 }
