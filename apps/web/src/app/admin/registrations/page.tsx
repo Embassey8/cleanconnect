@@ -57,7 +57,7 @@ async function Users({ searchParams }: { searchParams: PageProps<"/admin/registr
   const now = clock();
   const since = new Date(now - 14 * 86_400_000).toISOString();
 
-  let list = supabase.from("users").select("id, name, email, phone, role, admin_role, created_at", { count: "exact" }).order("created_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
+  let list = supabase.from("users").select("id, name, email, phone, role, admin_role, admin_pages, created_at", { count: "exact" }).order("created_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
   if (role) list = list.eq("role", role);
   if (q) list = list.or(`name.ilike.%${q}%,email.ilike.%${q}%,phone.ilike.%${q}%`);
   const [{ data: rows, count }, { data: recent }, { data: roleRows }] = await Promise.all([
@@ -122,7 +122,7 @@ async function Users({ searchParams }: { searchParams: PageProps<"/admin/registr
                     <span className="truncate text-[13px] text-text-2">{u.email ?? "No email"}{u.phone ? ` · ${u.phone}` : ""}</span>
                   </span>
                   <span className="flex items-center gap-3 text-xs max-sm:basis-full max-sm:pl-[52px]">
-                    <span className={`rounded-full px-2.5 py-1 font-bold first-letter:uppercase ${r?.cls ?? "bg-bg-admin"}`}>{u.role === "admin" ? (u.admin_role ?? "super_admin").replace(/_/g, " ") : r?.label.replace(/s$/, "") ?? u.role}</span>
+                    <span className={`rounded-full px-2.5 py-1 font-bold first-letter:uppercase ${r?.cls ?? "bg-bg-admin"}`}>{u.role === "admin" ? (u.admin_pages ? "employee" : u.admin_role ?? "super_admin").replace(/_/g, " ") : r?.label.replace(/s$/, "") ?? u.role}</span>
                     <span className="text-muted sm:w-20 sm:text-right" title={formatWhen(u.created_at)}>{timeAgo(u.created_at)}</span>
                   </span>
                 </li>

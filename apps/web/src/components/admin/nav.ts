@@ -1,3 +1,5 @@
+import { canSeeAdminPage, type AdminAccess, type AdminPageKey } from "@cleanconnect/shared";
+
 export interface AdminNavItem {
   href: string; label: string; title: string; sub: string; group?: string;
   /** Key in the badge counts passed to the shell. */
@@ -19,10 +21,19 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin/payouts", label: "Payouts & disputes", title: "Payouts & disputes", sub: "Settle withdrawals and decide disputed orders" },
   { href: "/admin/support", label: "Support & help", group: "SUPPORT", badge: "tickets", title: "Support & help", sub: "Open tickets and live chat" },
   { href: "/admin/chat", label: "Chat", title: "Chat", sub: "Live conversations with customers and providers" },
-  { href: "/admin/settings", label: "Settings", group: "SYSTEM", title: "Settings", sub: "Platform rules and prices currently in force" },
+  { href: "/admin/team", label: "Employees", group: "SYSTEM", title: "Employees", sub: "Create logins, choose what each person can see, reset passwords" },
+  { href: "/admin/settings", label: "Settings", title: "Settings", sub: "Platform rules and prices in force" },
+  { href: "/admin/password", label: "My password", title: "My password", sub: "Change the password you sign in with" },
 ];
 
 const SEARCH: AdminNavItem = { href: "/admin/search", label: "Search", title: "Search results", sub: "Users, providers and orders matching your search" };
+
+/** Pages everyone in the console has, and pages only the main admin has. */
+export function mayOpen(href: string, user: AdminAccess): boolean {
+  const key = href.split("/")[2];
+  if (key === "password") return true;
+  return canSeeAdminPage(user, key === "settings" || key === "team" ? "main" : (key as AdminPageKey));
+}
 
 export function navFor(path: string): AdminNavItem {
   if (path.startsWith("/admin/search")) return SEARCH;
