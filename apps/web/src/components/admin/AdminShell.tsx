@@ -5,21 +5,35 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ADMIN_NAV, navFor } from "./nav";
 import { signOut } from "@/app/login/actions";
-import { NavIcon, TabBar, TabBarSpacer, type TAB_ICONS } from "@/components/shell/TabBar";
+import { NavIcon, TabBar, TabBarSpacer, type Tab, type TAB_ICONS } from "@/components/shell/TabBar";
 
 const NAV_ICON: Record<string, keyof typeof TAB_ICONS> = {
   "/admin/overview": "chart", "/admin/approvals": "check", "/admin/registrations": "user", "/admin/applications": "list", "/admin/staff": "pin",
-  "/admin/orders": "list", "/admin/requests": "car", "/admin/vip": "crown", "/admin/income": "wallet", "/admin/payouts": "tag", "/admin/support": "help", "/admin/chat": "chat", "/admin/settings": "sliders",
+  "/admin/orders": "list", "/admin/requests": "car", "/admin/vip": "crown", "/admin/income": "wallet", "/admin/payouts": "tag", "/admin/support": "help", "/admin/chat": "chat", "/admin/settings": "sliders", "/admin/team": "people", "/admin/password": "check",
 };
 
 export interface ShellInfo {
   name: string;
   role: string;
+  /** Paths this person may open. */
+  allowed: string[];
   badges: { approvals: number; requests: number; tickets: number };
   months: { key: string; long: string }[];
 }
 
-const ROLE_LABEL: Record<string, string> = { super_admin: "Super admin", operations: "Operations", support: "Support agent", finance: "Finance" };
+const ROLE_LABEL: Record<string, string> = { super_admin: "Main admin", operations: "Operations", support: "Support agent", finance: "Finance", employee: "Employee" };
+
+/** The visible items, with each group heading on its first visible item. */
+function sections(allowed: string[]) {
+  let current: string | undefined, shown: string | undefined;
+  return ADMIN_NAV.map((n) => ({ ...n, section: (current = n.group ?? current) }))
+    .filter((n) => allowed.includes(n.href))
+    .map((n) => {
+      const group = n.section !== shown && n.section !== "DASHBOARD" ? n.section : undefined;
+      shown = n.section;
+      return { ...n, group };
+    });
+}
 
 function Sidebar({ info, path, onNavigate }: { info: ShellInfo; path: string; onNavigate?: () => void }) {
   const initials = info.name.split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0].toUpperCase()).join("") || "AD";
@@ -32,12 +46,12 @@ function Sidebar({ info, path, onNavigate }: { info: ShellInfo; path: string; on
         <span className="flex flex-col"><span className="text-base font-extrabold">CleanConnect</span><span className="text-xs text-[#a9b7b2]">Admin console</span></span>
       </Link>
       <nav aria-label="Admin sections" className="flex flex-col gap-0.5">
-        {ADMIN_NAV.map((n) => {
+        {sections(info.allowed).map((n) => {
           const active = path === n.href || path.startsWith(`${n.href}/`);
           const count = n.badge ? info.badges[n.badge] : 0;
           return (
             <div key={n.href} className="contents">
-              {n.group && n.href !== "/admin/overview" && <span className="px-3 pb-1.5 pt-3.5 text-[11px] font-bold tracking-[0.08em] text-[#a9b7b2]">{n.group}</span>}
+              {n.group && <span className="px-3 pb-1.5 pt-3.5 text-[11px] font-bold tracking-[0.08em] text-[#a9b7b2]">{n.group}</span>}
               <Link href={n.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
                 className={`flex min-h-[42px] items-center justify-between gap-2.5 rounded-lg border-l-[3px] px-3 text-sm ${active ? "border-accent bg-[#22352f] font-bold text-white" : "border-transparent font-medium text-[#d5deda] hover:bg-[#1b2c26]"}`}>
                 <span className="flex items-center gap-2.5"><NavIcon name={NAV_ICON[n.href]} />{n.label}</span>
@@ -49,7 +63,7 @@ function Sidebar({ info, path, onNavigate }: { info: ShellInfo; path: string; on
       </nav>
       <div className="mt-auto flex items-center gap-2.5 border-t border-[#2e433c] p-3">
         <span className="flex size-9 items-center justify-center rounded-full bg-[#3a4e47] text-[13px] font-bold">{initials}</span>
-        <span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-sm font-semibold">{info.name || "Admin"}</span><span className="text-xs text-[#a9b7b2]">{ROLE_LABEL[info.role] ?? "Super admin"}</span></span>
+        <span className="flex min-w-0 flex-1 flex-col"><span className="truncate text-sm font-semibold">{info.name || "Admin"}</span><span className="text-xs text-[#a9b7b2]">{ROLE_LABEL[info.role] ?? "Main admin"}</span></span>
         <form action={signOut}><button className="min-h-11 rounded-lg px-2.5 text-xs font-semibold text-[#d5deda] hover:bg-[#1b2c26]">Sign out</button></form>
       </div>
     </>
@@ -72,10 +86,10 @@ function Header({ info, path }: { info: ShellInfo; path: string }) {
         <p className="text-sm text-muted">{cur.sub}</p>
       </div>
       <div className="flex w-full flex-wrap gap-2.5 md:w-auto">
-        <form action="/admin/search" method="get" role="search" className="flex min-h-11 w-full items-center gap-2 rounded-input border border-border bg-surface px-3 md:w-auto">
+        {info.allowed.includes("/admin/search") && <form action="/admin/search" method="get" role="search" className="flex min-h-11 w-full items-center gap-2 rounded-input border border-border bg-surface px-3 md:w-auto">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4F5E58" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <input type="search" name="q" aria-label="Search users, providers, orders" placeholder="Search users, providers, orders" className="w-full min-w-0 border-0 bg-transparent text-sm outline-none md:w-56" />
-        </form>
+        </form>}
         {cur.period && (
           <select aria-label="Period" value={sp.get("month") ?? info.months[0].key}
             onChange={(e) => router.replace(e.target.value === info.months[0].key ? path : `${path}?month=${e.target.value}`)}
@@ -122,7 +136,7 @@ export function AdminShell({ info, children }: { info: ShellInfo; children: Reac
         { href: "/admin/requests", label: "Requests", icon: "car", badge: info.badges.requests, also: ["/admin/orders", "/admin/vip", "/admin/payouts"] },
         { href: "/admin/chat", label: "Chat", icon: "chat" },
         { href: "/admin/support", label: "Support", icon: "help", badge: info.badges.tickets },
-      ]} />
+      ].filter((t) => info.allowed.includes(t.href)) as Tab[]} />
     </div>
   );
 }

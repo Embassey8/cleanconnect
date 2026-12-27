@@ -11,10 +11,12 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (!id) return null;
   const { data: row } = await supabase
     .from("users")
-    .select("id, role, name, admin_role")
+    .select("id, role, name, admin_role, admin_pages")
     .eq("id", id)
     .single();
   if (!row) return null;
+  // Staff tokens are also checked with the auth server, so a password reset or removal signs them out at once.
+  if (row.role === "admin" && (await supabase.auth.getUser()).error) return null;
   const { data: provider } = await supabase
     .from("providers")
     .select("service")
@@ -27,6 +29,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     name: row.name,
     adminRole: (row.admin_role as AdminRole | null) ?? undefined,
     providerService: provider?.service ?? undefined,
+    adminPages: (row.admin_pages as string[] | null) ?? null,
   };
 });
 

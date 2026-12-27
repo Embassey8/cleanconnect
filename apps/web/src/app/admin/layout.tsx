@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { canSeeAdminPage } from "@cleanconnect/shared";
+import { ADMIN_NAV, mayOpen } from "@/components/admin/nav";
 import { Guard } from "@/components/auth/Guard";
 import { AdminShell, type ShellInfo } from "@/components/admin/AdminShell";
 import { createClient } from "@/lib/supabase/server";
@@ -12,7 +14,8 @@ async function Frame({ children }: { children: React.ReactNode }) {
   const { data } = await supabase.rpc("admin_overview");
   const o = (data ?? {}) as { pending_approvals?: number; requests_to_assign?: number; open_tickets?: number };
   const info: ShellInfo = {
-    name: user?.name ?? "Admin", role: user?.adminRole ?? "super_admin",
+    name: user?.name ?? "Admin", role: user?.adminPages ? "employee" : user?.adminRole ?? "super_admin",
+    allowed: user ? ADMIN_NAV.filter((n) => mayOpen(n.href, user)).map((n) => n.href).concat(canSeeAdminPage(user, "search") ? ["/admin/search"] : []) : [],
     badges: { approvals: o.pending_approvals ?? 0, requests: o.requests_to_assign ?? 0, tickets: o.open_tickets ?? 0 },
     months: recentMonths(6).map(({ key, long }) => ({ key, long })),
   };

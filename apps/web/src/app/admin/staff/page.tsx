@@ -8,7 +8,7 @@ import { CleanLoader } from "@/components/shell/CleanLoader";
 const SVC: { id: string; label: string; dot: string }[] = [
   { id: "cleaning", label: "House cleaning", dot: "bg-primary" }, { id: "laundry", label: "Laundry", dot: "bg-[#6A3FA0]" }, { id: "carwash", label: "Car wash", dot: "bg-carwash" },
 ];
-const ROLE: Record<string, string> = { super_admin: "Super admin", finance: "Finance", support: "Support", operations: "Operations" };
+const ROLE: Record<string, string> = { super_admin: "Main admin", finance: "Finance", support: "Support", operations: "Operations" };
 const initials = (n: string) => n.split(/[\s@]+/).filter(Boolean).slice(0, 2).map((s) => s[0].toUpperCase()).join("") || "?";
 const card = "flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-[22px]";
 
@@ -20,7 +20,7 @@ async function Staff({ searchParams }: { searchParams: PageProps<"/admin/staff">
   const me = await getSessionUser();
   const [{ data: provs }, { data: admins }] = await Promise.all([
     supabase.from("providers").select("id, display_name, slug, type, service, areas, accepting_jobs, plan, created_at").eq("status", "approved").order("display_name"),
-    supabase.from("users").select("id, name, email, admin_role, created_at").eq("role", "admin").order("created_at"),
+    supabase.from("users").select("id, name, email, admin_role, admin_pages, created_at").eq("role", "admin").order("created_at"),
   ]);
   const providers = (provs ?? []) as P[];
   const areaOf = (p: P) => (p.areas?.length ? p.areas : ["Unspecified"]);
@@ -112,7 +112,7 @@ async function Staff({ searchParams }: { searchParams: PageProps<"/admin/staff">
                   <span className="flex flex-wrap items-center gap-2 font-bold">{a.name || "Unnamed"}{a.id === me?.id && <span className="rounded-md bg-bg-admin px-1.5 py-0.5 text-[11px] font-bold text-text-2">You</span>}</span>
                   <span className="break-words text-[13px] text-muted">{a.email}</span>
                 </span>
-                <span className="shrink-0 rounded-full bg-bg px-2.5 py-1 text-xs font-bold text-text-2 max-sm:ml-[52px]">{ROLE[a.admin_role ?? "super_admin"] ?? String(a.admin_role).replace(/_/g, " ")}</span>
+                <span className="shrink-0 rounded-full bg-bg px-2.5 py-1 text-xs font-bold text-text-2 max-sm:ml-[52px]">{a.admin_pages ? "Employee" : ROLE[a.admin_role ?? "super_admin"] ?? String(a.admin_role).replace(/_/g, " ")}</span>
               </li>
             ))}
           </ul>

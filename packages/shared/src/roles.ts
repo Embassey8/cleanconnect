@@ -8,6 +8,8 @@ export interface SessionUser {
   name: string;
   providerService?: ProviderService;
   adminRole?: AdminRole;
+  /** Set only for employees: the admin pages they may open. */
+  adminPages?: string[] | null;
 }
 
 /** Where each role lands after sign-in (BUILD_BRIEF §4). */
