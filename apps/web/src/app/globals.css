@@ -262,33 +262,50 @@ a[aria-current="page"] .tab-carwash { background: var(--color-carwash-bg); trans
 table tbody tr { transition: background-color .12s; }
 table tbody tr:hover { background: rgb(16 32 27 / .03); }
 
-/* Loading screen: window wipe. The resting styles are the clean window, which is what reduced motion shows. */
-.wipe { animation: wipe-in .3s ease .12s both; }
+/* Loading screen: soap, wipe, shine on one 3.6s loop. The resting styles are the clean window, which is what reduced motion shows. */
+.wipe { --wipe-loop: 3.6s; animation: wipe-in .3s ease .12s both; }
 .wipe-glass { position: absolute; inset: 0; overflow: hidden; border-radius: 22px; border: 6px solid var(--color-primary);
   background: linear-gradient(135deg, var(--color-surface), var(--color-primary-tint)); box-shadow: 0 18px 36px -20px rgb(16 32 27 / .45); }
-.wipe-bar { position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; margin-left: -2px; background: var(--color-primary); opacity: .25; }
-.wipe-dirt { position: absolute; inset: 0; background: rgb(122 75 0 / .14); clip-path: inset(0 0 0 100%); animation: wipe-dirt 2.4s cubic-bezier(.6,0,.3,1) infinite; }
-.wipe-dirt i { position: absolute; border-radius: 9999px; background: rgb(122 75 0 / .3); filter: blur(3px); }
-.wipe-dirt i:nth-child(1) { left: 12%; top: 16%; width: 42px; height: 30px; }
-.wipe-dirt i:nth-child(2) { left: 58%; top: 10%; width: 26px; height: 26px; }
-.wipe-dirt i:nth-child(3) { left: 40%; top: 48%; width: 34px; height: 22px; }
-.wipe-dirt i:nth-child(4) { left: 72%; top: 62%; width: 36px; height: 28px; }
-.wipe-dirt i:nth-child(5) { left: 8%;  top: 68%; width: 22px; height: 18px; }
-.wipe-tool { position: absolute; top: -4px; bottom: -4px; left: 108%; width: 10px; margin-left: -5px; border-radius: 6px; background: var(--color-ink); animation: wipe-tool 2.4s cubic-bezier(.6,0,.3,1) infinite; }
-.wipe-tool i { position: absolute; top: 50%; left: 10px; width: 38px; height: 10px; margin-top: -5px; border-radius: 6px; background: var(--color-accent); }
-.wipe-spark { position: absolute; color: var(--color-accent); animation: wipe-spark 2.4s ease infinite both; }
+.wipe-bar { position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; margin-left: -2px; background: var(--color-primary); opacity: .22; }
+.wipe-grime { position: absolute; inset: 0; background: rgb(122 75 0 / .15); clip-path: polygon(130% 0, 130% 0, 130% 100%, 130% 100%); animation: wipe-grime var(--wipe-loop) linear infinite; }
+.wipe-dirt { position: absolute; border-radius: 9999px; background: rgb(122 75 0 / .3); filter: blur(3px); }
+.wipe-foam { position: absolute; border-radius: 9999px; background: #fff; animation: wipe-foam-a var(--wipe-loop) cubic-bezier(.3,1.6,.5,1) infinite;
+  box-shadow: 14px 6px 0 -5px #fff, -12px 8px 0 -7px #fff, 6px -10px 0 -8px #fff, inset -3px -4px 8px rgb(11 107 87 / .14); }
+.wipe-foam.b { animation-name: wipe-foam-b; }
+.wipe-foam.c { animation-name: wipe-foam-c; }
+.wipe-sponge { position: absolute; left: 0; top: 0; width: 46px; height: 30px; border-radius: 9px; background: var(--color-accent); border-top: 9px solid var(--color-primary-hover);
+  box-shadow: 0 6px 10px -4px rgb(16 32 27 / .4); opacity: 0; animation: wipe-sponge var(--wipe-loop) ease-in-out infinite; }
+.wipe-tool { position: absolute; top: -10px; bottom: -10px; left: 0; width: 10px; margin-left: -5px; border-radius: 6px; background: var(--color-ink); box-shadow: -4px 0 0 var(--color-primary-hover); opacity: 0;
+  animation: wipe-tool var(--wipe-loop) linear infinite; }
+.wipe-tool i { position: absolute; top: 50%; left: 10px; width: 14px; height: 8px; margin-top: -4px; background: var(--color-ink); }
+.wipe-tool i::after { content: ""; position: absolute; left: 12px; top: -3px; width: 36px; height: 14px; border-radius: 9999px; background: var(--color-accent); }
+.wipe-glint { position: absolute; top: -20%; bottom: -20%; left: -40%; width: 26%; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, #fff, transparent); animation: wipe-glint var(--wipe-loop) ease-in-out infinite; }
+.wipe-spark { position: absolute; color: var(--color-accent); animation: wipe-spark var(--wipe-loop) ease infinite; }
 .wipe-bubble { position: absolute; bottom: -6px; width: 18px; height: 18px; border-radius: 9999px; border: 1.5px solid var(--color-primary);
   background: radial-gradient(circle at 32% 30%, #fff 18%, rgb(11 107 87 / .12) 60%); opacity: 0; animation: wipe-bubble 2.8s ease-in infinite; }
 .wipe-bubble:nth-of-type(1) { left: -14px; }
 .wipe-bubble:nth-of-type(2) { left: 6px; width: 10px; height: 10px; animation-delay: .9s; }
 .wipe-bubble:nth-of-type(3) { right: -16px; width: 24px; height: 24px; animation-delay: .5s; }
 .wipe-bubble:nth-of-type(4) { right: 8px; width: 12px; height: 12px; animation-delay: 1.6s; }
-.wipe-word { position: absolute; inset: 0; opacity: 0; animation: wipe-word 7.2s ease infinite; }
-.wipe-word:first-child { opacity: 1; animation-name: wipe-word-first; }
+.wipe-word { position: absolute; inset: 0; opacity: 0; animation: wipe-soap-word var(--wipe-loop) linear infinite; }
+.wipe-word:nth-child(1) { opacity: 1; }
+.wipe-word:nth-child(2) { animation-name: wipe-wipe-word; }
+.wipe-word:nth-child(3) { animation-name: wipe-shine-word; }
 @keyframes wipe-in { from { opacity: 0; transform: translateY(6px); } }
-@keyframes wipe-dirt { 0% { clip-path: inset(0); opacity: 0; } 12% { clip-path: inset(0); opacity: 1; } 62%, 100% { clip-path: inset(0 0 0 100%); opacity: 1; } }
-@keyframes wipe-tool { 0%, 12% { left: 0%; } 62%, 100% { left: 108%; } }
-@keyframes wipe-spark { 0%, 55% { opacity: 0; transform: scale(.2) rotate(-40deg); } 72% { opacity: 1; transform: scale(1.15) rotate(0); } 86% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.6); } }
+/* Grime covers the glass, then clears along the slanted blade between 42% and 70%. */
+@keyframes wipe-grime { 0% { clip-path: polygon(-10% 0, 130% 0, 130% 100%, -20% 100%); opacity: 0; } 8%, 42% { clip-path: polygon(-10% 0, 130% 0, 130% 100%, -20% 100%); opacity: 1; }
+  70%, 100% { clip-path: polygon(120% 0, 130% 0, 130% 100%, 110% 100%); opacity: 1; } }
+@keyframes wipe-tool { 0%, 38% { left: -5%; opacity: 0; transform: rotate(7.8deg); } 42% { left: -5%; opacity: 1; transform: rotate(7.8deg); }
+  70% { left: 115%; opacity: 1; transform: rotate(7.8deg); } 71%, 100% { left: 115%; opacity: 0; transform: rotate(7.8deg); } }
+@keyframes wipe-sponge { 0% { opacity: 0; transform: translate(-30px,20px) rotate(-12deg); } 7% { opacity: 1; transform: translate(14px,22px) rotate(8deg); }
+  15% { transform: translate(120px,28px) rotate(-10deg); } 23% { transform: translate(28px,62px) rotate(10deg); } 31% { opacity: 1; transform: translate(128px,88px) rotate(-8deg); }
+  40%, 100% { opacity: 0; transform: translate(210px,100px) rotate(6deg); } }
+@keyframes wipe-foam-a { 0%, 8% { transform: scale(0); } 16%, 90% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes wipe-foam-b { 0%, 17% { transform: scale(0); } 25%, 90% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes wipe-foam-c { 0%, 25% { transform: scale(0); } 33%, 90% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes wipe-glint { 0%, 70% { left: -40%; } 88%, 100% { left: 130%; } }
+@keyframes wipe-spark { 0%, 68% { opacity: 0; transform: scale(.2) rotate(-40deg); } 80% { opacity: 1; transform: scale(1.2) rotate(0); } 92% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.6) rotate(20deg); } }
 @keyframes wipe-bubble { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(6px,-150px) scale(1.1); opacity: 0; } }
-@keyframes wipe-word-first { 0%, 28% { opacity: 1; } 33%, 95% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes wipe-word { 0% { opacity: 0; } 5%, 28% { opacity: 1; } 33%, 100% { opacity: 0; } }
+@keyframes wipe-soap-word { 0%, 37% { opacity: 1; } 40%, 98% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes wipe-wipe-word { 0%, 38% { opacity: 0; } 42%, 68% { opacity: 1; } 71%, 100% { opacity: 0; } }
+@keyframes wipe-shine-word { 0%, 70% { opacity: 0; } 74%, 97% { opacity: 1; } 100% { opacity: 0; } }
