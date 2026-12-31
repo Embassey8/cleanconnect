@@ -78,7 +78,7 @@ function Card({ o, due, intakeHref }: { o: Row; due?: Date; intakeHref?: string 
   );
 }
 
-const tile = "flex flex-col gap-1 rounded-[14px] border border-border bg-surface p-4";
+const tile = "flex flex-col gap-0.5 rounded-[14px] border border-border bg-surface p-3 md:gap-1 md:p-4";
 const wait = <div className="h-32 animate-pulse rounded-2xl bg-border/60" />;
 
 export async function LaundryOverview({ p, searchParams }: { p: OwnProvider; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -150,10 +150,10 @@ export async function LaundryOverview({ p, searchParams }: { p: OwnProvider; sea
       </div>
 
       <section aria-label="Today at a glance" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className={tile}><span className="text-[13px] text-muted">Items in shop</span><span className="text-[26px] font-extrabold">{itemsInShop}</span><span className="text-xs text-muted">Across {shop.length} order{shop.length === 1 ? "" : "s"}</span></div>
-        <div className={tile}><span className="text-[13px] text-muted">Pickups today</span><span className="text-[26px] font-extrabold">{pickups.length}</span><span className="text-xs text-muted">{pickups[0] ? `Next at ${clockTime(pickups[0].scheduled_at!)}` : "None scheduled"}</span></div>
-        <div className={tile}><span className="text-[13px] text-muted">Due today</span><span className="text-[26px] font-extrabold">{dueToday.length}</span><span className="text-xs text-muted">{dueToday.filter((o) => o.is_express).length} express order{dueToday.filter((o) => o.is_express).length === 1 ? "" : "s"}</span></div>
-        <div className={tile}><span className="text-[13px] text-muted">Capacity used</span><span className="text-[26px] font-extrabold">{usedPct}%</span><span className="text-xs text-muted">of {capacity} items</span></div>
+        <div className={tile}><span className="text-[13px] text-muted">Items in shop</span><span className="text-[22px] font-extrabold md:text-[26px]">{itemsInShop}</span><span className="text-xs text-muted">Across {shop.length} order{shop.length === 1 ? "" : "s"}</span></div>
+        <div className={tile}><span className="text-[13px] text-muted">Pickups today</span><span className="text-[22px] font-extrabold md:text-[26px]">{pickups.length}</span><span className="text-xs text-muted">{pickups[0] ? `Next at ${clockTime(pickups[0].scheduled_at!)}` : "None scheduled"}</span></div>
+        <div className={tile}><span className="text-[13px] text-muted">Due today</span><span className="text-[22px] font-extrabold md:text-[26px]">{dueToday.length}</span><span className="text-xs text-muted">{dueToday.filter((o) => o.is_express).length} express order{dueToday.filter((o) => o.is_express).length === 1 ? "" : "s"}</span></div>
+        <div className={tile}><span className="text-[13px] text-muted">Capacity used</span><span className="text-[22px] font-extrabold md:text-[26px]">{usedPct}%</span><span className="text-xs text-muted">of {capacity} items</span></div>
       </section>
 
       <section aria-labelledby="board-h" className="flex flex-col gap-3.5">

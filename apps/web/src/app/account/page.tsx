@@ -89,41 +89,48 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
   return (
     <div className="flex flex-wrap items-start gap-6">
       <aside className="flex w-full flex-col gap-5 lg:max-w-[380px] lg:flex-1 lg:basis-80">
-        <section aria-label="Profile" className="flex flex-col gap-4 rounded-[18px] border border-border bg-surface p-6">
+        <section aria-label="Profile" className="flex flex-col gap-3 rounded-[18px] border border-border bg-surface p-4 md:gap-4 md:p-6">
           <div className="flex items-center gap-3.5">
-            <span className="flex size-[60px] shrink-0 items-center justify-center rounded-full bg-primary-tint text-xl font-extrabold text-primary">{initials}</span>
+            <span className="flex size-12 md:size-[60px] shrink-0 items-center justify-center rounded-full bg-primary-tint text-xl font-extrabold text-primary">{initials}</span>
             <div className="min-w-0">
               <p className="truncate text-lg font-bold">{profile?.name || "Your name"}</p>
               <p className="truncate text-sm text-muted">{[profile?.email, profile?.phone].filter(Boolean).join(" · ")}</p>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-2.5 text-center">
+          <div className="grid grid-cols-3 gap-2.5 text-center max-md:hidden">
             {[[counts.ongoing, "Ongoing"], [counts.completed, "Completed"], [(savedP ?? 0) + (savedM ?? 0), "Saved"]].map(([n, l]) => (
               <Link key={l} href={l === "Saved" ? "/account/saved" : l === "Completed" ? "/account?tab=completed" : "/account"} className="flex flex-col gap-0.5 rounded-xl bg-bg px-1.5 py-3">
                 <span className="text-xl font-extrabold">{n}</span><span className="text-xs text-muted">{l}</span>
               </Link>
             ))}
           </div>
-          <Link href="/account/profile" className="flex min-h-11 items-center justify-center rounded-input border border-border text-sm font-semibold">Edit profile</Link>
-          <form action={signOut}><button className="min-h-11 w-full rounded-input text-sm font-semibold text-muted hover:text-ink">Sign out</button></form>
+          <div className="flex gap-2 md:flex-col md:gap-4">
+          <Link href="/account/profile" className="flex flex-1 min-h-11 items-center justify-center rounded-input border border-border text-sm font-semibold">Edit profile</Link>
+          <Link href="/account/saved" className="flex min-h-11 flex-1 items-center justify-center rounded-input border border-border text-sm font-semibold md:hidden">Saved</Link>
+          <form action={signOut} className="flex-1"><button className="min-h-11 w-full rounded-input text-sm font-semibold text-muted hover:text-ink">Sign out</button></form>
+          </div>
         </section>
 
-        {user.role === "customer" && <IdentityCard status={(idCheck?.status as "verified" | "pending" | "mismatch" | "failed" | undefined) ?? null} />}
+        {user.role === "customer" && (
+          <div className={idCheck?.status === "verified" ? "max-md:hidden" : undefined}>
+            <IdentityCard status={(idCheck?.status as "verified" | "pending" | "mismatch" | "failed" | undefined) ?? null} />
+          </div>
+        )}
 
-        <section aria-labelledby="wallet-h" className="flex flex-col gap-4 rounded-[18px] bg-ink p-6 text-white">
+        <section aria-labelledby="wallet-h" className="flex flex-col gap-3 rounded-[18px] bg-ink p-4 text-white md:gap-4 md:p-6">
           <div className="flex items-center justify-between">
             <h2 id="wallet-h" className="text-base font-semibold text-[#c9d4d0]">Wallet balance</h2>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CDEBE1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2" /><path d="M16 13h2" /><path d="M3 10h18" /></svg>
           </div>
-          <span className="text-4xl font-extrabold tracking-tight">{formatNaira(bal?.available ?? 0)}</span>
+          <span className="text-3xl font-extrabold tracking-tight md:text-4xl">{formatNaira(bal?.available ?? 0)}</span>
           <div className="flex flex-wrap gap-2.5">
             <Link href="/account/wallet#fund" className="flex min-h-[46px] flex-1 items-center justify-center rounded-input bg-accent text-[15px] font-bold text-ink">Fund wallet</Link>
             <Link href="/account/wallet#withdraw" className="flex min-h-[46px] flex-1 items-center justify-center rounded-input border border-[#5b6b65] text-[15px] font-semibold">Withdraw</Link>
           </div>
-          <p className="text-[13px] text-[#c9d4d0]">Fund by card, bank transfer or USSD (test mode for now).</p>
+          <p className="text-[13px] text-[#c9d4d0] max-md:hidden">Fund by card, bank transfer or USSD (test mode for now).</p>
         </section>
 
-        <section aria-labelledby="tx-h" className="flex flex-col gap-3 rounded-[18px] border border-border bg-surface p-[22px]">
+        <section aria-labelledby="tx-h" className="max-md:hidden flex flex-col gap-3 rounded-[18px] border border-border bg-surface p-[22px]">
           <h2 id="tx-h" className="text-base font-bold">Recent transactions</h2>
           {(tx ?? []).length === 0 ? <p className="text-sm text-muted">No transactions yet.</p> : (
             <ul className="flex flex-col">
@@ -142,7 +149,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
       <section aria-label="Orders" className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="text-[30px] font-extrabold tracking-tight">My orders</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight md:text-[30px]">My orders</h1>
             {tab === "ongoing" && needYou > 0 && <span className="rounded-full bg-warning-bg px-3 py-1 text-xs font-bold text-warning">{needYou} need{needYou === 1 ? "s" : ""} you</span>}
           </div>
           <div role="tablist" aria-label="Order status" className="flex max-w-full gap-1.5 overflow-x-auto rounded-xl border border-border bg-surface p-1">
@@ -162,14 +169,14 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
           const next = nextOf(o);
           const qty = o.service === "cleaning" ? qtyOf(o.id, ["area"]) : o.service === "laundry" ? qtyOf(o.id, ["laundry"]) : 0;
           return (
-            <article key={o.id} className={`reveal flex flex-col gap-5 rounded-[18px] border bg-surface p-4 sm:p-6 ${next?.action ? "border-warning shadow-[0_10px_30px_-22px_rgb(224_155_40/.8)]" : "border-border"}`}>
+            <article key={o.id} className={`reveal flex flex-col gap-3 md:gap-5 rounded-[18px] border bg-surface p-4 sm:p-6 ${next?.action ? "border-warning shadow-[0_10px_30px_-22px_rgb(224_155_40/.8)]" : "border-border"}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3.5">
-                  <span className={`flex size-[52px] shrink-0 items-center justify-center rounded-[14px] ${st.bg}`}>
+                  <span className={`flex size-11 md:size-[52px] shrink-0 items-center justify-center rounded-[14px] ${st.bg}`}>
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={st.stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{st.icon}</svg>
                   </span>
                   <div className="flex flex-col gap-0.5">
-                    <Link href={`/account/orders/${o.id}`} className="text-lg font-bold hover:text-primary">{title(o, qty)}</Link>
+                    <Link href={`/account/orders/${o.id}`} className="text-base font-bold hover:text-primary md:text-lg">{title(o, qty)}</Link>
                     <span className="text-sm text-muted">{p?.display_name ?? "CleanConnect partner"} · {formatWhen(o.scheduled_at)} · Order #{orderRef(o.service, o.id)}</span>
                   </div>
                 </div>
@@ -184,7 +191,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
                       <li key={l} className="flex flex-col gap-2" aria-current={state === "current" ? "step" : undefined}>
                         <span className={`h-1.5 rounded-full ${state === "done" ? "bg-primary" : state === "current" ? "bg-accent" : "bg-border"}`} />
                         <span className={`text-[13px] ${state === "todo" ? "font-semibold text-muted" : state === "current" ? "font-bold" : "font-semibold"}`}>{l}</span>
-                        <span className="text-xs text-muted">{state !== "todo" && at ? formatWhen(at) : "—"}</span>
+                        <span className="text-xs text-muted max-md:hidden">{state !== "todo" && at ? formatWhen(at) : "—"}</span>
                       </li>
                     );
                   })}
@@ -199,16 +206,16 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
                   {next.action && <Link href={`/account/orders/${o.id}`} className="tap flex min-h-11 items-center rounded-input bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover">{next.actionLabel}</Link>}
                 </div>
               )}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-bg-admin pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-bg-admin pt-3 md:pt-4">
                 <span className="text-[15px]">
                   <span className="text-muted">{o.escrow_status === "unpaid" ? "Total:" : o.escrow_status === "refunded" ? "Refunded:" : "Paid from wallet:"}</span> <strong>{formatNaira(o.total)}</strong>{" "}
                   {o.escrow_status === "held" && <span className="text-[13px] text-muted">(held until you confirm)</span>}
                  
                 </span>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 max-md:w-full max-md:[&>a]:flex-1 max-md:[&>a]:justify-center">
                   <Link href={`/account/orders/${o.id}`} className="flex min-h-11 items-center rounded-input border border-border px-4 text-sm font-semibold">View details</Link>
                   {p && <Link href="/messages" className="flex min-h-11 items-center rounded-input border border-border px-4 text-sm font-semibold">Message provider</Link>}
-                  <Link href="/support" className="flex min-h-11 items-center rounded-input border border-border px-4 text-sm font-semibold">Report an issue</Link>
+                  <Link href="/support" className="max-md:hidden flex min-h-11 items-center rounded-input border border-border px-4 text-sm font-semibold">Report an issue</Link>
                 </div>
               </div>
             </article>
@@ -220,9 +227,9 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
             <h2 id="done-h" className="mb-2 text-lg font-bold">{tab === "completed" ? "Completed orders" : "Recently completed"}</h2>
             {completed.length === 0 ? <p className="text-sm text-muted">Completed orders will appear here.</p> : (
               <div className="relative overflow-x-auto">
-                <table className="w-full min-w-[560px] border-collapse text-sm">
+                <table className="w-full border-collapse text-sm md:min-w-[560px]">
                   <thead><tr className="text-left text-muted">
-                    {["Service", "Provider", "Date", "Amount"].map((h) => <th key={h} className="border-b border-border px-2 py-2.5 font-semibold">{h}</th>)}
+                    {["Service", "Provider", "Date", "Amount"].map((h) => <th key={h} className={`${h === "Provider" || h === "Date" ? "max-md:hidden " : ""}border-b border-border px-2 py-2.5 font-semibold`}>{h}</th>)}
                     <th className="border-b border-border px-2 py-2.5"><span className="sr-only">Actions</span></th>
                   </tr></thead>
                   <tbody>
@@ -233,8 +240,8 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
                       return (
                         <tr key={o.id} className="border-b border-bg-admin last:border-0">
                           <td className="px-2 py-3 font-semibold"><Link href={`/account/orders/${o.id}`} className="hover:text-primary">{title(o, qty)}</Link></td>
-                          <td className="px-2 py-3">{p?.display_name ?? "CleanConnect partner"}</td>
-                          <td className="px-2 py-3">{new Date(o.created_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos", month: "short", day: "numeric" })}</td>
+                          <td className="px-2 py-3 max-md:hidden">{p?.display_name ?? "CleanConnect partner"}</td>
+                          <td className="px-2 py-3 max-md:hidden">{new Date(o.created_at).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos", month: "short", day: "numeric" })}</td>
                           <td className="px-2 py-3">{formatNaira(o.total)}</td>
                           <td className="px-2 py-3 text-right">
                             {r ? <span className="text-muted">★ {r}.0</span> : <Link href={`/account/orders/${o.id}`} className="font-semibold text-primary">Rate</Link>}

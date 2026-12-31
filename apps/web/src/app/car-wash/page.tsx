@@ -25,17 +25,17 @@ async function Loader() {
 export default function CarWashPage() {
   return (
     <PublicShell>
-      <div className="flex flex-col gap-7 py-1">
+      <div className="flex flex-col gap-4 md:gap-7 md:py-1">
         <div className="flex flex-col gap-2">
           <span className="self-start rounded-full bg-carwash-bg px-2.5 py-1.5 text-xs font-bold text-carwash">Managed by CleanConnect</span>
-          <h1 className="text-[34px] font-extrabold tracking-tight">Request a car wash</h1>
-          <p className="max-w-[720px] text-base text-muted">Choose a package at our fixed price. We hand-pick a vetted car wash partner close to you and keep you updated until it&apos;s done.</p>
+          <h1 className="text-[28px] font-extrabold tracking-tight md:text-[34px]">Request a car wash</h1>
+          <p className="max-w-[720px] text-sm text-muted md:text-base">Choose a package at our fixed price. We hand-pick a vetted car wash partner close to you and keep you updated until it&apos;s done.</p>
         </div>
-        <ol className="grid gap-3 sm:grid-cols-3">
+        <ol className="grid grid-cols-3 gap-2 md:gap-3">
           {STEPS.map((s, i) => (
-            <li key={s} className="flex items-center gap-3 rounded-[14px] border border-border bg-surface px-[18px] py-4">
+            <li key={s} className="flex flex-col items-center gap-1.5 rounded-[14px] border border-border bg-surface px-2 py-3 text-center md:flex-row md:gap-3 md:px-[18px] md:py-4 md:text-left">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-carwash text-sm font-bold text-white">{i + 1}</span>
-              <span className="text-[15px] font-semibold">{s}</span>
+              <span className="text-xs font-semibold leading-snug md:text-[15px]">{s}</span>
             </li>
           ))}
         </ol>

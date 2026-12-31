@@ -1,5 +1,6 @@
 "use client";
 
+import { StickyAction } from "@/components/shell/StickyAction";
 import { useActionState, useMemo, useState } from "react";
 import {
   DEFAULT_LAUNDRY_ITEMS, LAUNDRY_SERVICES, computeLaundry, formatNaira, qtyKey,
@@ -33,7 +34,7 @@ export function LaundryBooking({
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="lines" value={JSON.stringify(lines)} />
       <div>
-        <h2 id="calc-h" className="text-xl font-extrabold">Build your order</h2>
+        <h2 id="calc-h" className="scroll-mt-24 text-xl font-extrabold">Build your order</h2>
         <p className="text-sm text-muted">Prices set by {providerName}. Pick a service, then add your clothes.</p>
       </div>
       <div role="tablist" aria-label="Service" className="flex gap-1 rounded-xl bg-bg p-1">
@@ -102,6 +103,11 @@ export function LaundryBooking({
         {pending ? "Sending…" : `Book pickup · ${formatNaira(t.itemCount === 0 ? 0 : t.total)}`}
       </button>
       <p className="text-center text-xs leading-normal text-muted">The shop counts your clothes at pickup and confirms the final price in the app before cleaning. You&apos;re not charged until the shop accepts.</p>
+      <StickyAction label={t.itemCount === 0 ? "Get your price" : "Estimated total"} value={formatNaira(t.itemCount === 0 ? 0 : t.total)}>
+        {t.itemCount === 0
+          ? <a href="#calc-h" className="flex min-h-12 items-center rounded-xl bg-primary px-6 text-[15px] font-bold text-white">Choose items</a>
+          : <button disabled={pending} className="min-h-12 rounded-xl bg-primary px-6 text-[15px] font-bold text-white disabled:opacity-60">{pending ? "Sending…" : "Book pickup"}</button>}
+      </StickyAction>
     </form>
   );
 }

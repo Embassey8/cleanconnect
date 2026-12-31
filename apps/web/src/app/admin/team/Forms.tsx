@@ -20,11 +20,11 @@ function Pages({ ticked }: { ticked: string[] }) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-2">
       <legend className="mb-1 text-sm font-semibold">Pages they can see</legend>
-      <div className="grid gap-x-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-3 sm:gap-x-4">
         {ADMIN_PAGES.map((p) => (
           <label key={p.key} className="flex min-h-11 items-center gap-3 py-1">
             <input type="checkbox" name="page" value={p.key} checked={on.includes(p.key)} onChange={(e) => setOn(e.target.checked ? [...on, p.key] : on.filter((k) => k !== p.key))} className="size-5 shrink-0 accent-primary" />
-            <span className="min-w-0"><span className="block text-sm font-semibold">{p.label}</span><span className="block text-xs text-muted">{p.hint}</span></span>
+            <span className="min-w-0"><span className="block text-sm font-semibold">{p.label}</span><span className="block text-xs text-muted max-sm:hidden">{p.hint}</span></span>
           </label>
         ))}
       </div>

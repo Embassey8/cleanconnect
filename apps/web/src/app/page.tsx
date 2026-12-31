@@ -94,11 +94,11 @@ export default function Home() {
         <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
           <i className="bubble" /><i className="bubble" /><i className="bubble" /><i className="bubble" /><i className="bubble" /><i className="bubble" />
         </div>
-        <div className="relative mx-auto flex max-w-[1240px] flex-col gap-7 px-6 pb-16 pt-14 md:pt-[72px]">
+        <div className="relative mx-auto flex max-w-[1240px] flex-col gap-5 px-4 pb-9 pt-8 md:gap-7 md:px-6 md:pb-16 md:pt-[72px]">
           <div className="rise flex max-w-[760px] flex-col gap-3.5">
             <p className="text-sm font-semibold uppercase tracking-[0.08em] text-[#cdebe1]">Cleaning · Car wash · Laundry</p>
-            <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight md:text-[52px]">Spotless homes, fresh clothes and clean cars — booked in minutes.</h1>
-            <p className="text-lg leading-relaxed text-primary-tint">Request a managed car wash at our set price, or compare verified cleaners and laundry shops by price, rating and location.</p>
+            <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-tight md:text-[52px]">Spotless homes, fresh clothes and clean cars — booked in minutes.</h1>
+            <p className="text-base leading-relaxed text-primary-tint md:text-lg">Request a managed car wash at our set price, or compare verified cleaners and laundry shops by price, rating and location.</p>
           </div>
           <div className="absolute right-6 top-14 hidden lg:block md:top-[72px]"><HeroTracker /></div>
           <form action="/marketplace" method="get" className="rise rise-2 flex max-w-[980px] flex-wrap items-stretch gap-2.5 rounded-2xl bg-surface p-3 shadow-[0_20px_50px_-20px_rgb(0,0,0,.45)]">
@@ -122,7 +122,7 @@ export default function Home() {
               Search
             </button>
           </form>
-          <ul className="rise rise-3 flex flex-wrap gap-x-7 gap-y-3 text-sm text-primary-tint">
+          <ul className="rise rise-3 flex flex-wrap gap-x-7 gap-y-2 text-sm text-primary-tint md:gap-y-3">
             {TRUST.map((t) => (
               <li key={t.text} className="flex items-center gap-2">
                 <svg width="18" height="18" viewBox="0 0 24 24" stroke="#CDEBE1" {...ICON} strokeWidth={2}>{t.d}</svg>{t.text}
@@ -132,14 +132,14 @@ export default function Home() {
         </div>
       </section>
 
-      <main className="mx-auto flex w-full max-w-[1240px] flex-col gap-14 px-6 pb-[72px] pt-14">
+      <main className="mx-auto flex w-full max-w-[1240px] flex-col gap-10 px-4 pb-12 pt-9 md:gap-14 md:px-6 md:pb-[72px] md:pt-14">
         <section aria-labelledby="svc-clean" className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <h2 id="svc-clean" className="text-[28px] font-extrabold tracking-tight">Cleaning &amp; washing</h2>
+            <h2 id="svc-clean" className="text-2xl font-extrabold tracking-tight md:text-[28px]">Cleaning &amp; washing</h2>
             <p className="text-base text-muted">Two ways to book: managed by us, or pick your own cleaner.</p>
           </div>
           <div className="grid gap-5 md:grid-cols-2">
-            <article className="reveal flex flex-col gap-4 rounded-[18px] border border-border bg-surface p-7">
+            <article className="reveal flex flex-col gap-3 rounded-[18px] border border-border bg-surface p-5 md:gap-4 md:p-7">
               <div className="flex items-start justify-between gap-3">
                 <span className="flex size-14 items-center justify-center rounded-[14px] bg-carwash-bg">
                   <svg width="30" height="30" viewBox="0 0 24 24" stroke="#1F5FAE" {...ICON}><path d="M5 16V12l2-5h10l2 5v4" /><path d="M3 16h18v3H3z" /><circle cx="7.5" cy="19" r="1.5" /><circle cx="16.5" cy="19" r="1.5" /><path d="M5 12h14" /></svg>
@@ -148,10 +148,10 @@ export default function Home() {
               </div>
               <h3 className="text-[22px] font-bold">Car wash</h3>
               <p className="text-[15px] leading-relaxed text-muted">You request, we handle the rest. We set the price and hand-pick a trusted car wash partner near you.</p>
-              <ul className="flex flex-col gap-2 text-sm text-text-2"><li>Fixed, upfront prices — no haggling</li><li>Exterior, interior or full detailing</li><li>At your location or drop-off</li></ul>
+              <ul className="flex flex-col gap-2 text-sm text-text-2 max-md:hidden"><li>Fixed, upfront prices — no haggling</li><li>Exterior, interior or full detailing</li><li>At your location or drop-off</li></ul>
               <Link href="/car-wash" className="mt-auto inline-flex min-h-11 items-center self-start rounded-input bg-carwash px-5 text-[15px] font-semibold text-white">Request a car wash</Link>
             </article>
-            <article className="reveal flex flex-col gap-4 rounded-[18px] border border-border bg-surface p-7">
+            <article className="reveal flex flex-col gap-3 rounded-[18px] border border-border bg-surface p-5 md:gap-4 md:p-7">
               <div className="flex items-start justify-between gap-3">
                 <span className="flex size-14 items-center justify-center rounded-[14px] bg-primary-tint">
                   <svg width="30" height="30" viewBox="0 0 24 24" stroke="#0B6B57" {...ICON}><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></svg>
@@ -160,7 +160,7 @@ export default function Home() {
               </div>
               <h3 className="text-[22px] font-bold">House cleaning</h3>
               <p className="text-[15px] leading-relaxed text-muted">Compare verified cleaning businesses and individual cleaners. Choose by price, rating and distance.</p>
-              <ul className="flex flex-col gap-2 text-sm text-text-2"><li>Regular, deep and move-in/move-out cleaning</li><li>Businesses verified with CAC, individuals with NIN</li><li>Chat with your cleaner before you book</li></ul>
+              <ul className="flex flex-col gap-2 text-sm text-text-2 max-md:hidden"><li>Regular, deep and move-in/move-out cleaning</li><li>Businesses verified with CAC, individuals with NIN</li><li>Chat with your cleaner before you book</li></ul>
               <Link href="/marketplace?service=cleaning" className="mt-auto inline-flex min-h-11 items-center self-start rounded-input bg-primary px-5 text-[15px] font-semibold text-white">Browse cleaners</Link>
             </article>
           </div>
@@ -168,26 +168,26 @@ export default function Home() {
 
         <section aria-labelledby="svc-laundry" className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <h2 id="svc-laundry" className="text-[28px] font-extrabold tracking-tight">Laundry</h2>
+            <h2 id="svc-laundry" className="text-2xl font-extrabold tracking-tight md:text-[28px]">Laundry</h2>
             <p className="text-base text-muted">Laundry shops and individuals set their own prices. Pick the one that suits you.</p>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {LAUNDRY.map((l) => (
-              <Link key={l.title} href="/marketplace?service=laundry" className="lift reveal flex flex-col gap-3 rounded-[18px] border border-border bg-surface p-6">
-                <span className={`flex size-12 items-center justify-center rounded-xl ${l.bg}`}><svg width="26" height="26" viewBox="0 0 24 24" stroke={l.stroke} {...ICON}>{l.d}</svg></span>
-                <span className="text-xl font-bold">{l.title}</span>
+              <Link key={l.title} href="/marketplace?service=laundry" className="lift reveal flex flex-col gap-3 rounded-[18px] border border-border bg-surface p-6 max-sm:grid max-sm:grid-cols-[48px_1fr] max-sm:gap-x-4 max-sm:gap-y-1 max-sm:p-4">
+                <span className={`flex size-12 items-center justify-center rounded-xl max-sm:row-span-2 ${l.bg}`}><svg width="26" height="26" viewBox="0 0 24 24" stroke={l.stroke} {...ICON}>{l.d}</svg></span>
+                <span className="text-lg font-bold md:text-xl">{l.title}</span>
                 <span className="text-sm leading-relaxed text-muted">{l.text}</span>
-                <span className="text-sm font-semibold text-primary">See laundry shops <span className="nudge" aria-hidden="true">→</span></span>
+                <span className="text-sm font-semibold text-primary max-sm:hidden">See laundry shops <span className="nudge" aria-hidden="true">→</span></span>
               </Link>
             ))}
           </div>
         </section>
 
         <section aria-labelledby="how" className="flex flex-col gap-5">
-          <h2 id="how" className="text-[28px] font-extrabold tracking-tight">How it works</h2>
+          <h2 id="how" className="text-2xl font-extrabold tracking-tight md:text-[28px]">How it works</h2>
           <ol className="grid gap-5 md:grid-cols-3">
             {STEPS.map((st) => (
-              <li key={st.n} className="reveal flex gap-4 rounded-[18px] border border-border bg-surface p-6">
+              <li key={st.n} className="reveal flex gap-4 rounded-[18px] border border-border bg-surface p-4 md:p-6">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-base font-extrabold text-white" aria-hidden="true">{st.n}</span>
                 <div className="flex flex-col gap-1"><h3 className="text-lg font-bold">{st.title}</h3><p className="text-sm leading-relaxed text-muted">{st.text}</p></div>
               </li>
@@ -198,7 +198,7 @@ export default function Home() {
         <section aria-labelledby="vip-feat" className="flex flex-col gap-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="flex flex-col gap-1.5">
-              <h2 id="vip-feat" className="text-[28px] font-extrabold tracking-tight">Featured providers</h2>
+              <h2 id="vip-feat" className="text-2xl font-extrabold tracking-tight md:text-[28px]">Featured providers</h2>
               <p className="text-base text-muted">Top-rated VIP partners.</p>
             </div>
             <Link href="/marketplace" className="py-2.5 text-[15px] font-semibold text-primary">View all providers <span className="nudge" aria-hidden="true">→</span></Link>
@@ -206,9 +206,9 @@ export default function Home() {
           <Suspense fallback={<FeaturedSkeleton />}><FeaturedProviders /></Suspense>
         </section>
 
-        <section className="on-dark reveal flex flex-wrap items-center justify-between gap-7 rounded-[22px] bg-ink bg-[radial-gradient(600px_220px_at_100%_0%,rgb(242_169_59/.14),transparent_70%)] p-8 text-white md:p-10">
+        <section className="on-dark reveal flex flex-wrap items-center justify-between gap-7 rounded-[22px] bg-ink p-5 bg-[radial-gradient(600px_220px_at_100%_0%,rgb(242_169_59/.14),transparent_70%)] text-white md:p-10">
           <div className="flex flex-[1_1_480px] flex-col gap-2.5">
-            <h2 className="text-[30px] font-extrabold">Earn with your cleaning skills</h2>
+            <h2 className="text-2xl font-extrabold md:text-[30px]">Earn with your cleaning skills</h2>
             <p className="text-base leading-relaxed text-[#c9d4d0]">Join as a shop (verify with CAC) or as an individual (verify with BVN and NIN). Upgrade to VIP for premium placement and promotion to high-value customers by web and email.</p>
           </div>
           <div className="flex flex-wrap gap-3">

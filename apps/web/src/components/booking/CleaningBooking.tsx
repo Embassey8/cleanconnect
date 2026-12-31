@@ -1,5 +1,6 @@
 "use client";
 
+import { StickyAction } from "@/components/shell/StickyAction";
 import { useActionState, useMemo, useState } from "react";
 import {
   CLEANING_AREAS, CLEANING_EXTRAS, CLEANING_TYPE_LABELS, PROPERTY_TYPES, computeCleaning, formatNaira,
@@ -52,7 +53,7 @@ export function CleaningBooking({ providerId, slug, providerName, data }: { prov
       <input type="hidden" name="areas" value={JSON.stringify(areaLines)} />
       {extras.map((x) => <input key={x} type="hidden" name="extras" value={x} />)}
       <div>
-        <h2 id="ccalc-h" className="text-xl font-extrabold">Get your price</h2>
+        <h2 id="ccalc-h" className="scroll-mt-24 text-xl font-extrabold">Get your price</h2>
         <p className="text-sm text-muted">Prices set by {providerName}. Choose your space and the areas to clean.</p>
       </div>
 
@@ -156,6 +157,11 @@ export function CleaningBooking({ providerId, slug, providerName, data }: { prov
         {pending ? "Sending…" : `Book · ${formatNaira(t.areaCount === 0 ? 0 : t.total)}`}
       </button>
       <p className="text-center text-xs leading-normal text-muted">You&apos;re not charged until the provider accepts. If the size differs on arrival, the new price is sent to you first.</p>
+      <StickyAction label={t.areaCount === 0 ? "Get your price" : "Total"} value={formatNaira(t.areaCount === 0 ? 0 : t.total)}>
+        {t.areaCount === 0
+          ? <a href="#ccalc-h" className="flex min-h-12 items-center rounded-xl bg-primary px-6 text-[15px] font-bold text-white">Choose areas</a>
+          : <button disabled={pending} className="min-h-12 rounded-xl bg-primary px-6 text-[15px] font-bold text-white disabled:opacity-60">{pending ? "Sending…" : "Book"}</button>}
+      </StickyAction>
     </form>
   );
 }

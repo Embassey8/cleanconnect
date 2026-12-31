@@ -51,11 +51,11 @@ function ProfileView({ p, verified, stats, saved, withPhotos }: {
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
         <Link href="/marketplace" className="tap text-primary">Marketplace</Link> › <Link href={`/marketplace?service=${p.service}`} className="tap text-primary">{laundry ? "Laundry" : "House & commercial cleaning"}</Link> › {p.display_name}
       </nav>
-      <section aria-label="Provider summary" className="flex flex-wrap items-center gap-5 rounded-panel border border-border bg-surface p-5 sm:p-6">
-        <span className={`grid size-20 shrink-0 place-items-center rounded-3xl text-2xl font-extrabold ${laundry ? "bg-laundry-bg text-laundry" : "bg-primary-tint text-primary"} sm:size-24 sm:text-3xl`}>
+      <section aria-label="Provider summary" className="flex flex-wrap items-center gap-3 rounded-panel border border-border bg-surface p-4 sm:gap-5 sm:p-6">
+        <span className={`grid size-14 shrink-0 place-items-center rounded-3xl text-2xl font-extrabold ${laundry ? "bg-laundry-bg text-laundry" : "bg-primary-tint text-primary"} sm:size-24 sm:text-3xl`}>
           {p.display_name.slice(0, 1).toUpperCase()}
         </span>
-        <div className="flex min-w-0 flex-1 basis-72 flex-col gap-2.5">
+        <div className="flex min-w-0 flex-1 basis-56 flex-col gap-2 sm:basis-72 sm:gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-extrabold sm:text-3xl">{p.display_name}</h1>
             {p.plan === "vip" && <span className="rounded-md bg-vip-bg px-2 py-1 text-[11px] font-extrabold text-vip">VIP</span>}

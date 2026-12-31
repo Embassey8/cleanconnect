@@ -61,7 +61,7 @@ export function SettingsForm({ values, rates }: { values: Record<string, string>
         </section>
       </div>
       <Result state={state} />
-      <button className={`${primaryBtn} self-start`} disabled={pending}>{pending ? "Saving…" : "Save settings"}</button>
+      <button className={`${primaryBtn} self-start max-md:sticky max-md:bottom-[calc(72px+env(safe-area-inset-bottom))] max-md:w-full max-md:shadow-lg`} disabled={pending}>{pending ? "Saving…" : "Save settings"}</button>
     </form>
   );
 }

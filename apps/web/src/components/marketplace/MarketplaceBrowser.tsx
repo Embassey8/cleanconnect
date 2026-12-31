@@ -100,10 +100,10 @@ export function MarketplaceBrowser({ rows, initialQuery }: { rows: ListingRow[];
 
         <section aria-label="Results">
           <div className="mb-4 flex flex-wrap items-end gap-3">
-            <label className="min-w-[220px] flex-1 text-sm font-semibold">Search providers
+            <label className="min-w-0 flex-1 basis-40 text-sm font-semibold md:min-w-[220px]"><span className="max-md:sr-only">Search providers</span>
               <input type="search" value={f.q} onChange={(e) => update({ q: e.target.value })} placeholder="Search by name, area or service" className={`${input} mt-1`} />
             </label>
-            <label className="text-sm font-semibold">Sort by
+            <label className="text-sm font-semibold max-md:w-44"><span className="max-md:sr-only">Sort by</span>
               <select value={f.sort} onChange={(e) => update({ sort: e.target.value as MarketplaceSort })} className={`${input} mt-1`}>
                 <option value="recommended">Recommended</option><option value="price_asc">Price: low to high</option>
                 <option value="price_desc">Price: high to low</option><option value="rating">Highest rated</option>
@@ -135,7 +135,7 @@ export function MarketplaceBrowser({ rows, initialQuery }: { rows: ListingRow[];
                       {!r.online && <span className="rounded-full bg-warning-bg px-2.5 py-1 text-warning">Not taking new orders right now</span>}
                     </p>
                   </div>
-                  <div className="flex flex-col items-start gap-2 sm:items-end">
+                  <div className="flex flex-col items-start gap-2 sm:items-end max-sm:w-full max-sm:border-t max-sm:border-bg-admin max-sm:pt-3">
                     <span className="text-xs text-muted">Starting from</span>
                     <span className="text-xl font-extrabold">{r.min_price != null ? formatNaira(r.min_price) : "Soon"}</span>
                     <div className="flex gap-2">
