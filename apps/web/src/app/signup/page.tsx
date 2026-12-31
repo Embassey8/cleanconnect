@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { AuthLayout } from "@/components/auth/AuthLayout";
+import { googleEnabled } from "@/lib/auth/google";
 import { signUp } from "@/app/login/actions";
 
 async function Form({ searchParams }: { searchParams: PageProps<"/signup">["searchParams"] }) {
   const { next } = await searchParams;
-  return <AuthForm mode="signup" action={signUp} next={typeof next === "string" ? next : undefined} />;
+  const google = await googleEnabled();
+  return <AuthForm google={google} mode="signup" action={signUp} next={typeof next === "string" ? next : undefined} />;
 }
 
 export default function SignupPage(props: PageProps<"/signup">) {

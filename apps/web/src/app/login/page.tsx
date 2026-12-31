@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { AuthLayout } from "@/components/auth/AuthLayout";
+import { googleEnabled } from "@/lib/auth/google";
 import { signIn } from "./actions";
 
 async function Form({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
-  const { next, confirmed } = await searchParams;
+  const { next, confirmed, error } = await searchParams;
+  const google = await googleEnabled();
   return (
     <div className="space-y-4">
       {confirmed === "1" && (
@@ -12,7 +14,12 @@ async function Form({ searchParams }: { searchParams: PageProps<"/login">["searc
           Email confirmed. Sign in to continue.
         </p>
       )}
-      <AuthForm mode="login" action={signIn} next={typeof next === "string" ? next : undefined} />
+      {error === "google" && (
+        <p role="alert" className="mx-auto w-full max-w-sm rounded-input bg-danger-bg px-3 py-2 text-sm text-danger">
+          Google sign-in didn&apos;t finish. Please try again.
+        </p>
+      )}
+      <AuthForm google={google} mode="login" action={signIn} next={typeof next === "string" ? next : undefined} />
     </div>
   );
 }
