@@ -309,3 +309,12 @@ table tbody tr:hover { background: rgb(16 32 27 / .03); }
 @keyframes wipe-soap-word { 0%, 37% { opacity: 1; } 40%, 98% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes wipe-wipe-word { 0%, 38% { opacity: 0; } 42%, 68% { opacity: 1; } 71%, 100% { opacity: 0; } }
 @keyframes wipe-shine-word { 0%, 70% { opacity: 0; } 74%, 97% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ───────── Phone layout ───────── */
+@media (max-width: 767px) {
+  html { -webkit-tap-highlight-color: transparent; }
+  /* iOS zooms the whole page when a focused field is under 16px. */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+  /* Scroll fade-ins leave half-visible cards on a small screen. */
+  .reveal { animation: none; }
+}

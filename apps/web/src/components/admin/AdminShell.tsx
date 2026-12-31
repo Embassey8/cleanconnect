@@ -74,19 +74,24 @@ function Header({ info, path }: { info: ShellInfo; path: string }) {
   const router = useRouter();
   const sp = useSearchParams();
   const cur = navFor(path);
+  const [searching, setSearching] = useState(false);
   const isOverview = path === "/admin/overview";
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex min-w-0 flex-col gap-1">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-muted">
+      <div className="flex min-w-0 flex-col gap-1 max-md:flex-1">
+        <nav aria-label="Breadcrumb" className="max-md:hidden flex items-center gap-1.5 text-[13px] text-muted">
           <Link href="/admin/overview" className="inline-flex min-h-11 items-center font-semibold text-primary">Dashboard</Link>
           {!isOverview && <><span aria-hidden="true">›</span><span>{cur.title}</span></>}
         </nav>
-        <h1 className="text-[28px] font-extrabold">{cur.title}</h1>
-        <p className="text-sm text-muted">{cur.sub}</p>
+        <h1 className="text-[22px] font-extrabold md:text-[28px]">{cur.title}</h1>
+        <p className="text-sm text-muted max-md:hidden">{cur.sub}</p>
       </div>
-      <div className="flex w-full flex-wrap gap-2.5 md:w-auto">
-        {info.allowed.includes("/admin/search") && <form action="/admin/search" method="get" role="search" className="flex min-h-11 w-full items-center gap-2 rounded-input border border-border bg-surface px-3 md:w-auto">
+      <div className={`flex flex-wrap justify-end gap-2.5 md:w-auto ${searching ? "max-md:w-full" : ""}`}>
+        {info.allowed.includes("/admin/search") && <button type="button" aria-label="Search" aria-expanded={searching} onClick={() => setSearching(!searching)}
+          className="flex size-11 items-center justify-center rounded-input border border-border bg-surface md:hidden">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        </button>}
+        {info.allowed.includes("/admin/search") && <form action="/admin/search" method="get" role="search" className={`${searching ? "order-last" : "max-md:hidden"} flex min-h-11 w-full items-center gap-2 rounded-input border border-border bg-surface px-3 md:w-auto`}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4F5E58" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <input type="search" name="q" aria-label="Search users, providers, orders" placeholder="Search users, providers, orders" className="w-full min-w-0 border-0 bg-transparent text-sm outline-none md:w-56" />
         </form>}
@@ -125,7 +130,7 @@ export function AdminShell({ info, children }: { info: ShellInfo; children: Reac
       <aside aria-label="Admin navigation" className="hidden w-[260px] shrink-0 flex-col gap-[18px] overflow-y-auto bg-ink px-3.5 py-[22px] text-white md:sticky md:top-0 md:flex md:h-screen">
         <Sidebar info={info} path={path} />
       </aside>
-      <main className="mx-auto flex w-full min-w-0 max-w-[1560px] flex-1 flex-col gap-6 p-4 md:p-7">
+      <main className="mx-auto flex w-full min-w-0 max-w-[1560px] flex-1 flex-col gap-4 p-4 md:gap-6 md:p-7">
         <Suspense fallback={<div className="h-20" />}><Header info={info} path={path} /></Suspense>
         {children}
         <TabBarSpacer />

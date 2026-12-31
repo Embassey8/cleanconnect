@@ -1,5 +1,6 @@
 "use client";
 
+import { StickyAction } from "@/components/shell/StickyAction";
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { formatNaira } from "@cleanconnect/shared";
@@ -32,9 +33,9 @@ export function CarWashForm({ rates, fee, balance, minDate, signedIn }: {
   return (
     <div className="flex flex-wrap items-start gap-6">
       <form id="wash" action={action} className="flex min-w-0 flex-[999_1_560px] flex-col gap-[22px]">
-        <fieldset className="flex flex-col gap-3.5 rounded-2xl border border-border bg-surface p-6">
+        <fieldset className="flex flex-col gap-3.5 rounded-2xl border border-border bg-surface p-4 md:p-6">
           <legend className="px-1.5 text-lg font-bold">1. Vehicle type</legend>
-          <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
             {VEHICLES.map(([id, label]) => (
               <label key={id} className={`flex min-h-[52px] cursor-pointer items-center gap-2.5 rounded-xl px-4 text-[15px] ${choice(veh === id)}`}>
                 <input type="radio" name="vehicle" value={id} checked={veh === id} onChange={() => setVeh(id)} className={radio} />{label}
@@ -43,13 +44,13 @@ export function CarWashForm({ rates, fee, balance, minDate, signedIn }: {
           </div>
         </fieldset>
 
-        <fieldset className="flex flex-col gap-3.5 rounded-2xl border border-border bg-surface p-6">
+        <fieldset className="flex flex-col gap-3.5 rounded-2xl border border-border bg-surface p-4 md:p-6">
           <legend className="px-1.5 text-lg font-bold">2. Choose a package</legend>
           <div className="grid gap-3 sm:grid-cols-3">
             {PACKAGES.map(([id, label, text]) => {
               const p = rates[`${id}:${veh}`];
               return (
-                <label key={id} className={`flex cursor-pointer flex-col gap-2 rounded-[14px] p-[18px] ${choice(pkg === id)}`}>
+                <label key={id} className={`flex cursor-pointer flex-col gap-1 rounded-[14px] p-3.5 md:gap-2 md:p-[18px] ${choice(pkg === id)}`}>
                   <span className="flex items-center justify-between"><span className="text-base font-bold">{label}</span>
                     <input type="radio" name="package" value={id} checked={pkg === id} onChange={() => setPkg(id)} className={radio} /></span>
                   <span className="text-[13px] leading-normal text-muted">{text}</span>
@@ -60,7 +61,7 @@ export function CarWashForm({ rates, fee, balance, minDate, signedIn }: {
           </div>
         </fieldset>
 
-        <fieldset className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-6">
+        <fieldset className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 md:p-6">
           <legend className="px-1.5 text-lg font-bold">3. Where and when</legend>
           <div className="flex flex-wrap gap-2.5">
             <label className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl px-4 text-[15px] ${choice(mode === "mobile")}`}>
@@ -119,6 +120,11 @@ export function CarWashForm({ rates, fee, balance, minDate, signedIn }: {
         </button>
         <p className="text-center text-[13px] text-muted">You&apos;re only charged when a partner is assigned.</p>
       </aside>
+      <StickyAction label="Total" value={price == null ? "—" : formatNaira(price + fee)}>
+        <button form="wash" disabled={pending || price == null} className="min-h-12 rounded-xl bg-carwash px-6 text-[15px] font-bold text-white disabled:opacity-50">
+          {pending ? "Sending…" : signedIn ? "Send request" : "Sign in to send"}
+        </button>
+      </StickyAction>
     </div>
   );
 }

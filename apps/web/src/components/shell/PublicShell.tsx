@@ -38,12 +38,12 @@ export function PublicShell({ children, bare = false }: { children: React.ReactN
       </header>
       {bare ? <div id="main" className="contents">{children}</div> : <main id="main" className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-8 md:px-6">{children}</main>}
       <footer className="mt-auto border-t border-border bg-surface">
-        <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-4 gap-y-6 px-6 py-8 text-sm text-muted md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-8 md:py-10">
-          <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
+        <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-4 gap-y-6 px-6 py-6 text-sm md:py-10 text-muted md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-8">
+          <div className="col-span-2 flex flex-col gap-3 max-md:hidden md:col-span-1">
             <Logo />
             <p className="max-w-xs leading-relaxed">Verified cleaners, laundry shops and car wash partners across Nigeria. Pay from your wallet, track every order.</p>
           </div>
-          <nav aria-label="Book" className="flex flex-col gap-0.5 md:gap-2.5 [&>a]:flex [&>a]:min-h-11 [&>a]:items-center md:[&>a]:min-h-0">
+          <nav aria-label="Book" className="max-md:hidden flex flex-col gap-0.5 md:gap-2.5 [&>a]:flex [&>a]:min-h-11 [&>a]:items-center md:[&>a]:min-h-0">
             <span className="text-xs font-bold uppercase tracking-wide text-ink">Book</span>
             <Link href="/marketplace?service=cleaning" className="hover:text-primary">House cleaning</Link>
             <Link href="/marketplace?service=laundry" className="hover:text-primary">Laundry</Link>
@@ -61,7 +61,7 @@ export function PublicShell({ children, bare = false }: { children: React.ReactN
             <Link href="/login" className="hover:text-primary">Sign in</Link>
           </nav>
         </div>
-        <div className="border-t border-border"><div className="mx-auto max-w-[1240px] px-6 py-4 text-xs text-muted">© CleanConnect</div></div>
+        <div className="border-t border-border"><div className="mx-auto max-w-[1240px] px-6 py-3 text-xs text-muted md:py-4">© CleanConnect</div></div>
       </footer>
       <TabBarSpacer />
       <BottomTabs />

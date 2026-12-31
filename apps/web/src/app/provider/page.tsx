@@ -18,7 +18,7 @@ const BANNER = {
   suspended: ["bg-danger-bg text-danger", "Your profile is suspended. Contact support."],
 } as const;
 
-const tile = "flex flex-col gap-1 rounded-[14px] border border-border bg-surface p-4";
+const tile = "flex flex-col gap-0.5 rounded-[14px] border border-border bg-surface p-3 md:gap-1 md:p-4";
 const wait = <div className="h-32 animate-pulse rounded-2xl bg-border/60" />;
 
 async function Overview({ searchParams }: { searchParams: PageProps<"/provider">["searchParams"] }) {
@@ -82,10 +82,10 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/provider">
       </div>
 
       <section aria-label="Today at a glance" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className={tile}><span className="text-[13px] text-muted">Jobs today</span><span className="text-[26px] font-extrabold">{today.length}</span><span className="text-xs text-muted">{inProgressToday} in progress</span></div>
-        <div className={tile}><span className="text-[13px] text-muted">Earned this week</span><span className="text-[26px] font-extrabold">{formatNaira(earned)}</span><span className="text-xs text-muted">After commission</span></div>
-        <div className={tile}><span className="text-[13px] text-muted">Completion rate</span><span className="text-[26px] font-extrabold">{completion === null ? "—" : `${completion}%`}</span><span className="text-xs text-muted">Last 30 days</span></div>
-        <div className={tile}><span className="text-[13px] text-muted">Rating</span><span className="text-[26px] font-extrabold">{rating === null ? "—" : `${rating.toFixed(1)} ★`}</span><span className="text-xs text-muted">{st?.rating_count ?? 0} review{st?.rating_count === 1 ? "" : "s"}</span></div>
+        <div className={tile}><span className="text-[13px] text-muted">Jobs today</span><span className="text-[22px] md:text-[26px] font-extrabold">{today.length}</span><span className="text-xs text-muted">{inProgressToday} in progress</span></div>
+        <div className={tile}><span className="text-[13px] text-muted">Earned this week</span><span className="text-[22px] md:text-[26px] font-extrabold">{formatNaira(earned)}</span><span className="text-xs text-muted">After commission</span></div>
+        <div className={tile}><span className="text-[13px] text-muted">Completion rate</span><span className="text-[22px] md:text-[26px] font-extrabold">{completion === null ? "—" : `${completion}%`}</span><span className="text-xs text-muted">Last 30 days</span></div>
+        <div className={tile}><span className="text-[13px] text-muted">Rating</span><span className="text-[22px] md:text-[26px] font-extrabold">{rating === null ? "—" : `${rating.toFixed(1)} ★`}</span><span className="text-xs text-muted">{st?.rating_count ?? 0} review{st?.rating_count === 1 ? "" : "s"}</span></div>
       </section>
 
       <div className="flex flex-wrap items-start gap-5">
@@ -118,8 +118,15 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/provider">
 
         <div className="flex w-full flex-col gap-4 lg:max-w-[380px] lg:flex-1 lg:basis-80">
           <Suspense fallback={wait}><WithdrawCard awaiting={awaiting} /></Suspense>
-          <Suspense fallback={wait}><PricesCard /></Suspense>
-          <Suspense fallback={wait}><TeamCard /></Suspense>
+          <nav aria-label="Manage" className="grid grid-cols-2 gap-3 md:hidden">
+            {[["/provider/prices", "Edit prices"], ["/provider/team", "Your team"], ["/provider/areas", "Areas"], ["/provider/reviews", "Reviews"]].map(([href, label]) => (
+              <Link key={href} href={href} className="flex min-h-12 items-center justify-between rounded-[14px] border border-border bg-surface px-4 text-sm font-bold">{label}<span aria-hidden="true" className="text-muted">›</span></Link>
+            ))}
+          </nav>
+          <div className="contents max-md:hidden">
+            <Suspense fallback={wait}><PricesCard /></Suspense>
+            <Suspense fallback={wait}><TeamCard /></Suspense>
+          </div>
           <Suspense fallback={wait}><VipCard /></Suspense>
         </div>
       </div>
