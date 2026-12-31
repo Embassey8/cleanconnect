@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { PublicShell } from "@/components/shell/PublicShell";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { signIn } from "./actions";
@@ -20,8 +19,6 @@ async function Form({ searchParams }: { searchParams: PageProps<"/login">["searc
 
 export default function LoginPage(props: PageProps<"/login">) {
   return (
-    <PublicShell>
-      <AuthLayout title="Welcome back" subtitle="Sign in to book, track orders and manage your wallet."><Suspense><Form searchParams={props.searchParams} /></Suspense></AuthLayout>
-    </PublicShell>
+    <AuthLayout title="Welcome back" subtitle="Sign in to book, track orders and manage your wallet."><Suspense><Form searchParams={props.searchParams} /></Suspense></AuthLayout>
   );
 }

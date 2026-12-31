@@ -22,7 +22,9 @@ export function Logo() {
 /** Site header and footer from the designs. `bare` lets a page (the home hero) manage its own width. */
 export function PublicShell({ children, bare = false }: { children: React.ReactNode; bare?: boolean }) {
   return (
-    <>
+    // One wrapper on purpose: after a page change Next scrolls to the page's top-level elements,
+    // and with several of them it could stop at the footer.
+    <div className="flex flex-1 flex-col">
       <a href="#main" className="skip-link">Skip to content</a>
       <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
         <div className="mx-auto flex max-w-[1240px] items-center gap-x-7 px-4 py-3 md:px-6 md:py-3.5">
@@ -65,6 +67,6 @@ export function PublicShell({ children, bare = false }: { children: React.ReactN
       </footer>
       <TabBarSpacer />
       <BottomTabs />
-    </>
+    </div>
   );
 }

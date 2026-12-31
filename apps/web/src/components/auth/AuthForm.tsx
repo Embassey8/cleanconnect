@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { resendConfirmation, type AuthState } from "@/app/login/actions";
 
-const input = "mt-1.5 min-h-11 w-full rounded-input border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25";
+const input = "mt-1.5 min-h-[52px] w-full rounded-xl border border-border bg-bg px-4 text-[15px] font-normal transition-colors focus:border-primary focus:bg-surface focus:outline-none focus:ring-4 focus:ring-primary/15";
+const primary = "min-h-[52px] w-full rounded-xl bg-primary text-[15px] font-bold text-white shadow-[0_14px_28px_-16px_rgb(11_107_87/.8)] hover:bg-primary-hover active:scale-[.99] disabled:opacity-60";
 
 export function AuthForm({
   mode, action, next,
@@ -12,6 +13,7 @@ export function AuthForm({
   const [state, formAction, pending] = useActionState(action, {});
   const [resent, resendAction, resending] = useActionState(resendConfirmation, {});
   const login = mode === "login";
+  const [show, setShow] = useState(false);
   const confirmEmail = resent.confirmEmail ?? state.confirmEmail;
   if (confirmEmail) {
     return (
@@ -40,7 +42,10 @@ export function AuthForm({
   }
   return (
     <form action={formAction} className="mx-auto w-full max-w-sm space-y-4">
-      <h1 className="text-xl font-extrabold">{login ? "Sign in" : "Create your account"}</h1>
+      <div className="pb-1">
+        <h1 className="text-2xl font-extrabold tracking-tight">{login ? "Sign in" : "Create your account"}</h1>
+        <p className="mt-1 text-sm text-muted">{login ? "Use the email and password on your account." : "It takes less than a minute."}</p>
+      </div>
       {next && <input type="hidden" name="next" value={next} />}
       {!login && (
         <label className="block text-sm font-semibold">Full name
@@ -50,13 +55,20 @@ export function AuthForm({
       <label className="block text-sm font-semibold">Email
         <input name="email" type="email" required autoComplete="email" className={input} />
       </label>
-      <label className="block text-sm font-semibold">Password
-        <input name="password" type="password" required minLength={8}
-          autoComplete={login ? "current-password" : "new-password"} className={input} />
-      </label>
+      <div>
+        <label htmlFor="password" className="block text-sm font-semibold">Password</label>
+        <div className="relative">
+          <input id="password" name="password" type={show ? "text" : "password"} required minLength={8}
+            autoComplete={login ? "current-password" : "new-password"} className={`${input} pr-16`} />
+          <button type="button" onClick={() => setShow(!show)} aria-pressed={show} aria-label="Show password"
+            className="absolute bottom-0 right-1 flex min-h-[52px] items-center px-3 text-[13px] font-bold text-primary">
+            {show ? "Hide" : "Show"}
+          </button>
+        </div>
+        {!login && <p className="mt-1.5 text-xs text-muted">At least 8 characters.</p>}
+      </div>
       {state.error && <p role="alert" className="rounded-input bg-danger-bg px-3 py-2 text-sm text-danger">{state.error}</p>}
-      <button disabled={pending}
-        className="min-h-11 w-full rounded-input bg-primary text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60">
+      <button disabled={pending} className={primary}>
         {pending ? "Please wait…" : login ? "Sign in" : "Create account"}
       </button>
       <p className="text-center text-sm text-muted">
